@@ -1,9 +1,11 @@
 // Gera postman/projeto-integrador.postman_collection.json executando cada requisição
-// contra uma API real (MySQL) e salvando a resposta obtida (equivalente ao "Save Response").
+// contra uma API real (MySQL) e salvando a resposta obtida. O Save Response
+// manual no Postman continua necessário quando exigido como evidência pelo professor.
 //
 // Uso: node postman/gerar-colecao.mjs http://127.0.0.1:8080 postman/projeto-integrador.postman_collection.json
 // A API precisa estar com DEMO_USERS_ENABLED=true (contas de teste) e banco vazio ou de teste.
 import { writeFileSync } from 'node:fs';
+import { complementarColecao } from './complementar-colecao.mjs';
 
 const BASE = process.argv[2] ?? 'http://127.0.0.1:8080';
 const SAIDA = process.argv[3] ?? 'postman/projeto-integrador.postman_collection.json';
@@ -254,9 +256,13 @@ await req(F, '4. Profissional aceita a proposta (gera acordo) → 200', { metodo
 await req(F, 'Aceitar proposta já aceita → 409', { metodo: 'PATCH', url: '/api/propostas/{{propostaId}}/aceitar',
   auth: PROF, esperado: 409 });
 const acordos = await req(F, '5. Listar meus acordos → 200', { url: '/api/acordos/meus', auth: CLI, esperado: 200 });
-if (Array.isArray(acordos) && acordos[0]) vars.acordoId = acordos[0].id;
+const acordoCriado = Array.isArray(acordos) ? acordos.find(a => a.propostaId === Number(vars.propostaId)) : null;
+if (acordoCriado) vars.acordoId = acordoCriado.id;
+else throw new Error('O acordo da proposta criada não foi localizado.');
 pastas.get(F).at(-1).event = [{ listen: 'test', script: { type: 'text/javascript',
-  exec: ["pm.collectionVariables.set('acordoId', pm.response.json()[0].id);"] } }];
+  exec: ["const acordo = pm.response.json().find(a => a.propostaId === Number(pm.collectionVariables.get('propostaId')));",
+    "pm.test('Acordo da proposta criada', () => pm.expect(acordo).to.exist);",
+    "if (acordo) pm.collectionVariables.set('acordoId', acordo.id);"] } }];
 await req(F, 'Avaliar antes da conclusão → 409', { metodo: 'POST', url: '/api/acordos/{{acordoId}}/avaliacoes', auth: CLI,
   esperado: 409, corpo: { nota: 5, notaAnuncio: 5, depoimento: 'Ainda não concluído.' } });
 await req(F, '6. Profissional confirma a conclusão → 200', { metodo: 'PATCH', url: '/api/acordos/{{acordoId}}/concluir',
@@ -325,7 +331,8 @@ const colecao = {
     name: 'SkillSwap - Projeto Integrador (API REST)',
     description: [
       'Coleção da API REST do SkillSwap (Spring Boot + MySQL).',
-      'Cada requisição tem a resposta real salva (Save Response), obtida em ' + new Date().toISOString().slice(0, 10) + '.',
+      'As requisições executadas pelo gerador têm respostas reais capturadas por script em ' + new Date().toISOString().slice(0, 10) + '.',
+      'Os complementos sem resposta aguardam execução. O Save Response manual deve ser demonstrado no Postman.',
       'Autenticação: HTTP Basic com as contas de teste criadas por DEMO_USERS_ENABLED=true',
       '(ADMIN: {{adminEmail}}; USER: {{profissionalEmail}} e {{clienteEmail}}). Senhas exclusivas de teste.',
       'Execute as pastas em ordem: os scripts de teste guardam os IDs criados nas variáveis da coleção.',
@@ -336,8 +343,9 @@ const colecao = {
   item: [...pastas.entries()].map(([name, item]) => ({ name, item })),
   variable: variaveisFinais,
 };
+complementarColecao(colecao);
 writeFileSync(SAIDA, JSON.stringify(colecao, null, 2) + '\n');
-console.log(`\nColeção gravada em ${SAIDA} com ${[...pastas.values()].flat().length} requisições.`);
+console.log(`\nColeção gravada em ${SAIDA} com ${colecao.item.flatMap(p => p.item).length} requisições.`);
 if (divergencias.length) {
   console.log('\nDIVERGÊNCIAS:');
   divergencias.forEach((d) => console.log(' - ' + d));

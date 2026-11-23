@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "b6a7f0e2-4c1d-4f6e-9b8a-5c3d2e1f0a9b",
     "name": "SkillSwap - Projeto Integrador (API REST)",
-    "description": "Coleção da API REST do SkillSwap (Spring Boot + MySQL).\nCada requisição tem a resposta real salva (Save Response), obtida em 2026-11-17.\nAutenticação: HTTP Basic com as contas de teste criadas por DEMO_USERS_ENABLED=true\n(ADMIN: {{adminEmail}}; USER: {{profissionalEmail}} e {{clienteEmail}}). Senhas exclusivas de teste.\nExecute as pastas em ordem: os scripts de teste guardam os IDs criados nas variáveis da coleção.\nPara repetir, gere um novo {{novoUsuarioEmail}} (ex.: aluno.2@skillswap.dev).",
+    "description": "Coleção da API REST do SkillSwap (Spring Boot + MySQL).\nCada requisição tem a resposta real salva (Save Response), obtida em 2026-11-17.\nAutenticação: HTTP Basic com as contas de teste criadas por DEMO_USERS_ENABLED=true\n(ADMIN: {{adminEmail}}; USER: {{profissionalEmail}} e {{clienteEmail}}). Senhas exclusivas de teste.\nExecute as pastas em ordem: os scripts de teste guardam os IDs criados nas variáveis da coleção.\nPara repetir, gere um novo {{novoUsuarioEmail}} (ex.: aluno.2@skillswap.dev).\nAuditoria 23/11/2026: exemplos anteriores preservados; novas consultas e pasta 10 têm exemplos HTTP/H2; Save Response manual permanece pendente. Ver docs/requisitos-entrega.md.\nNove respostas adicionais capturadas por HTTP real em H2 descartável (2026-11-23T16:40:40.735675800Z); não equivalem a Save Response manual nem a validação MySQL. IDs dos exemplos pertencem à execução isolada.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -61,6 +61,17 @@
               ],
               "cookie": [],
               "body": "{\n  \"codigo\": \"NAO_AUTENTICADO\",\n  \"mensagem\": \"Autenticação necessária: informe credenciais válidas (HTTP Basic ou Bearer).\",\n  \"campos\": {}\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
             }
           ]
         },
@@ -139,6 +150,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"NAO_AUTENTICADO\",\n  \"mensagem\": \"Autenticação necessária: informe credenciais válidas (HTTP Basic ou Bearer).\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -150,6 +172,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.collectionVariables.set('clienteId', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
                 ]
               }
             }
@@ -306,6 +337,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"ACESSO_NEGADO\",\n  \"mensagem\": \"Seu perfil de acesso não permite esta operação.\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -403,6 +445,17 @@
               "cookie": [],
               "body": "{\n  \"itens\": [\n    {\n      \"id\": 1,\n      \"nome\": \"Exemplos ilustrativos\",\n      \"tituloProfissional\": null,\n      \"bio\": null,\n      \"cidade\": null,\n      \"fotoUrl\": null,\n      \"capaUrl\": null,\n      \"linkedinUrl\": null,\n      \"instagramUrl\": null,\n      \"siteUrl\": null,\n      \"perfilPublico\": true,\n      \"especialidades\": null,\n      \"criadoEm\": \"2026-11-17T23:17:06.712236\",\n      \"mediaNotas\": null,\n      \"quantidadeAvaliacoes\": 0,\n      \"disponivelTrabalhos\": false,\n      \"totalSeguidores\": 0,\n      \"trabalhosConcluidos\": 0\n    },\n    {\n      \"id\": 2,\n      \"nome\": \"Administrador SkillSwap\",\n      \"tituloProfissional\": \"Equipe de moderação\",\n      \"bio\": null,\n      \"cidade\": \"Florianópolis\",\n      \"fotoUrl\": null,\n      \"capaUrl\": null,\n      \"linkedinUrl\": null,\n      \"instagramUrl\": null,\n      \"siteUrl\": null,\n      \"perfilPublico\": true,\n      \"especialidades\": null,\n      \"criadoEm\": \"2026-11-17T23:17:07.408957\",\n      \"mediaNotas\": null,\n      \"quantidadeAvaliacoes\": 0,\n      \"disponivelTrabalhos\": false,\n      \"totalSeguidores\": 0,\n      \"trabalhosConcluidos\": 0\n    },\n    {\n      \"id\": 3,\n      \"nome\": \"Paula Profissional\",\n      \"tituloProfissional\": \"Professora de violão\",\n      \"bio\": null,\n      \"cidade\": \"Florianópolis\",\n      \"fotoUrl\": null,\n      \"capaUrl\": null,\n      \"linkedinUrl\": null,\n      \"instagramUrl\": null,\n      \"siteUrl\": null,\n      \"perfilPublico\": true,\n      \"especialidades\": null,\n      \"criadoEm\": \"2026-11-17T23:17:07.503434\",\n      \"mediaNotas\": null,\n      \"quantidadeAvaliacoes\": 0,\n      \"disponivelTrabalhos\": false,\n      \"totalSeguidores\": 0,\n      \"trabalhosConcluidos\": 0\n    },\n    {\n      \"id\": 4,\n      \"nome\": \"Carlos Cliente\",\n      \"tituloProfissional\": null,\n      \"bio\": null,\n      \"cidade\": \"Florianópolis\",\n      \"fotoUrl\": null,\n      \"capaUrl\": null,\n      \"linkedinUrl\": null,\n      \"instagramUrl\": null,\n      \"siteUrl\": null,\n      \"perfilPublico\": true,\n      \"especialidades\": null,\n      \"criadoEm\": \"2026-11-17T23:17:07.59699\",\n      \"mediaNotas\": null,\n      \"quantidadeAvaliacoes\": 0,\n      \"disponivelTrabalhos\": false,\n      \"totalSeguidores\": 0,\n      \"trabalhosConcluidos\": 0\n    }\n  ],\n  \"pagina\": 0,\n  \"tamanho\": 20,\n  \"totalItens\": 4,\n  \"totalPaginas\": 1\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -481,6 +534,17 @@
               ],
               "cookie": [],
               "body": "false"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         },
@@ -564,6 +628,17 @@
               ],
               "cookie": [],
               "body": "{\n  \"token\": \"eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJjbGllbnRlQHNraWxsc3dhcC5kZXYiLCJpYXQiOjE3OTQ5NTc0MzIsImV4cCI6MTc5NDk1ODMzMn0.IYMq8my1FyY4pVLHpQDineQk1kjfvcMWAuXQiJnUt1vLFETd2PVqoSQBrf2KLAkSLfv4R-ZAxr6hrSSCYPbiCA\",\n  \"tipo\": \"Bearer\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         }
@@ -665,6 +740,15 @@
                   "pm.collectionVariables.set('novoUsuarioEmail', 'aluno.' + Date.now() + '@skillswap.dev');"
                 ]
               }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
             }
           ]
         },
@@ -677,6 +761,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.collectionVariables.set('novoUsuarioId', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
                 ]
               }
             }
@@ -859,6 +952,17 @@
               "cookie": [],
               "body": "{\n  \"itens\": [\n    {\n      \"id\": 5,\n      \"nome\": \"Aluno de Teste\",\n      \"tituloProfissional\": null,\n      \"bio\": null,\n      \"cidade\": null,\n      \"fotoUrl\": null,\n      \"capaUrl\": null,\n      \"linkedinUrl\": null,\n      \"instagramUrl\": null,\n      \"siteUrl\": null,\n      \"perfilPublico\": true,\n      \"especialidades\": null,\n      \"criadoEm\": \"2026-11-17T23:17:12.484268\",\n      \"mediaNotas\": null,\n      \"quantidadeAvaliacoes\": 0,\n      \"disponivelTrabalhos\": false,\n      \"totalSeguidores\": 0,\n      \"trabalhosConcluidos\": 0\n    }\n  ],\n  \"pagina\": 0,\n  \"tamanho\": 10,\n  \"totalItens\": 1,\n  \"totalPaginas\": 1\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -913,6 +1017,17 @@
               ],
               "cookie": [],
               "body": "{\n  \"id\": 5,\n  \"nome\": \"Aluno de Teste\",\n  \"tituloProfissional\": null,\n  \"bio\": null,\n  \"cidade\": null,\n  \"fotoUrl\": null,\n  \"capaUrl\": null,\n  \"linkedinUrl\": null,\n  \"instagramUrl\": null,\n  \"siteUrl\": null,\n  \"perfilPublico\": true,\n  \"especialidades\": null,\n  \"criadoEm\": \"2026-11-17T23:17:12.484268\",\n  \"mediaNotas\": null,\n  \"quantidadeAvaliacoes\": 0,\n  \"disponivelTrabalhos\": false,\n  \"totalSeguidores\": 0,\n  \"trabalhosConcluidos\": 0\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         },
@@ -1021,6 +1136,17 @@
               "cookie": [],
               "body": "{\n  \"id\": 5,\n  \"nome\": \"Aluno de Teste Atualizado\",\n  \"tituloProfissional\": null,\n  \"bio\": \"Estudante de música.\",\n  \"cidade\": \"São José\",\n  \"fotoUrl\": null,\n  \"capaUrl\": null,\n  \"linkedinUrl\": null,\n  \"instagramUrl\": null,\n  \"siteUrl\": null,\n  \"perfilPublico\": true,\n  \"especialidades\": null,\n  \"criadoEm\": \"2026-11-17T23:17:12.484268\",\n  \"mediaNotas\": null,\n  \"quantidadeAvaliacoes\": 0,\n  \"disponivelTrabalhos\": false,\n  \"totalSeguidores\": 0,\n  \"trabalhosConcluidos\": 0\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -1128,6 +1254,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"ACESSO_NEGADO\",\n  \"mensagem\": \"Não autorizado a editar este perfil\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -1208,6 +1345,17 @@
               ],
               "cookie": [],
               "body": "{\n  \"codigo\": \"DADOS_INVALIDOS\",\n  \"mensagem\": \"Revise os campos informados.\",\n  \"campos\": {\n    \"email\": \"Email inválido\",\n    \"nome\": \"Nome é obrigatório\",\n    \"senha\": \"Senha deve ter entre 6 e 100 caracteres\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
             }
           ]
         },
@@ -1290,6 +1438,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"CONFLITO\",\n  \"mensagem\": \"Já existe uma conta com este e-mail.\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -1369,6 +1528,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"ACESSO_NEGADO\",\n  \"mensagem\": \"Seu perfil de acesso não permite esta operação.\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -1443,6 +1613,17 @@
               "cookie": [],
               "body": ""
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -1498,6 +1679,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"NAO_ENCONTRADO\",\n  \"mensagem\": \"Perfil não encontrado\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
           ]
         }
       ]
@@ -1514,6 +1706,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.collectionVariables.set('anuncioId', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
                 ]
               }
             }
@@ -1634,6 +1835,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.collectionVariables.set('anuncioTrocaId', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
                 ]
               }
             }
@@ -1816,6 +2026,17 @@
               "cookie": [],
               "body": "{\n  \"itens\": [\n    {\n      \"id\": 15,\n      \"titulo\": \"Conserto de bicicletas\",\n      \"descricao\": \"Revisão de freios, câmbio e troca de câmara.\",\n      \"categoria\": \"MANUTENCAO\",\n      \"cidade\": \"Florianópolis\",\n      \"modalidade\": \"TROCA\",\n      \"preco\": null,\n      \"habilidadeDesejada\": \"Aulas de inglês\",\n      \"status\": \"ATIVO\",\n      \"usuarioId\": 3,\n      \"usuarioNome\": \"Paula Profissional\",\n      \"criadoEm\": \"2026-11-17T23:17:13.702214\",\n      \"categoriaRotulo\": \"Manutenção e reparos\",\n      \"imagem\": null,\n      \"unidade\": \"\",\n      \"autor\": \"Paula Profissional\",\n      \"avatar\": null,\n      \"estrelas\": null,\n      \"exemplo\": false,\n      \"mediaAvaliacoesAnuncio\": null,\n      \"quantidadeAvaliacoesAnuncio\": 0,\n      \"disponibilidades\": []\n    },\n    {\n      \"id\": 14,\n      \"titulo\": \"Aulas de violão para iniciantes\",\n      \"descricao\": \"Aulas presenciais de violão popular, com repertório escolhido pelo aluno. Duração de 1 hora.\",\n      \"categoria\": \"AULAS\",\n      \"cidade\": \"Florianópolis\",\n      \"modalidade\": \"VENDA\",\n      \"preco\": 80,\n      \"habilidadeDesejada\": \"\",\n      \"status\": \"ATIVO\",\n      \"usuarioId\": 3,\n      \"usuarioNome\": \"Paula Profissional\",\n      \"criadoEm\": \"2026-11-17T23:17:13.544018\",\n      \"categoriaRotulo\": \"Aulas e instrução\",\n      \"imagem\": null,\n      \"unidade\": \"\",\n      \"autor\": \"Paula Profissional\",\n      \"avatar\": null,\n      \"estrelas\": null,\n      \"exemplo\": false,\n      \"mediaAvaliacoesAnuncio\": null,\n      \"quantidadeAvaliacoesAnuncio\": 0,\n      \"disponibilidades\": [\n        {\n          \"diaSemana\": \"SABADO\",\n          \"periodo\": \"MANHA\"\n        }\n      ]\n    },\n    {\n      \"id\": 1,\n      \"titulo\": \"Aula de Futebol\",\n      \"descricao\": \"Ter/Qui · 18h–19h\\nTurma reduzida\",\n      \"categoria\": \"AULAS\",\n      \"cidade\": \"Madrid / ES\",\n      \"modalidade\": \"VENDA\",\n      \"preco\": 100,\n      \"habilidadeDesejada\": \"\",\n      \"status\": \"ATIVO\",\n      \"usuarioId\": 1,\n      \"usuarioNome\": \"Exemplos ilustrativos\",\n      \"criadoEm\": \"2026-10-19T00:00:00\",\n      \"categoriaRotulo\": \"Esportes\",\n      \"imagem\": \"images/legado/aula-futebol.jpg\",\n      \"unidade\": \"/mês\",\n      \"autor\": \"Vini Jr.\",\n      \"avatar\": \"images/legado/perfil-vini.png\",\n      \"estrelas\": 5,\n      \"exemplo\": true,\n      \"mediaAvaliacoesAnuncio\": null,\n      \"quantidadeAvaliacoesAnuncio\": 0,\n      \"disponibilidades\": []\n    },\n    {\n      \"id\": 2,\n      \"titulo\": \"Aula de Jiu-jitsu\",\n      \"descricao\": \"Seg/Sex · 14h–16h\\nAula individual\",\n      \"categoria\": \"AULAS\",\n      \"cidade\": \"Guarulhos / SP\",\n      \"modalidade\": \"VENDA\",\n      \"preco\": 80,\n      \"habilidadeDesejada\": \"\",\n      \"status\": \"ATIVO\",\n      \"usuarioId\": 1,\n      \"usuarioNome\": \"Exemplos ilustrativos\",\n      \"criadoEm\": \"2026-10-18T23:59:00\",\n      \"categoriaRotulo\": \"Esportes\",\n      \"imagem\": \"images/legado/aula-jiu-jitsu.jpg\",\n      \"unidade\": \"/VIP\",\n      \"autor\": \"Charles Oliveira\",\n      \"avatar\": \"images/legado/perfil-charles.jpg\",\n      \"estrelas\": 5,\n      \"exemplo\": true,\n      \"mediaAvaliacoesAnuncio\": null,\n      \"quantidadeAvaliacoesAnuncio\": 0,\n      \"disponibilidades\": []\n    },\n    {\n      \"id\": 3,\n      \"titulo\": \"Faxina Completa\",\n      \"descricao\": \"Limpeza de janelas\\nLimpeza de carpetes\",\n      \"categoria\": \"MANUTENCAO\",\n      \"cidade\": \"Fartura / PR\",\n      \"modalidade\": \"VENDA\",\n      \"preco\": 210,\n      \"habilidadeDesejada\": \"\",\n      \"status\": \"ATIVO\",\n      \"usuarioId\": 1,\n      \"usuarioNome\": \"Exemplos ilustrativos\",\n      \"criadoEm\": \"2026-10-18T23:58:00\",\n      \"categoriaRotulo\": \"Limpeza\",\n      \"imagem\": \"images/legado/faxina.jpg\",\n      \"unidade\": \"/dia\",\n      \"autor\": \"Lucas Leite\",\n      \"avatar\": \"images/legado/avatar-lucas.jpg\",\n      \"estrelas\": 3,\n      \"exemplo\": true,\n      \"mediaAvaliacoesAnuncio\": null,\n      \"quantidadeAvaliacoesAnuncio\": 0,\n      \"disponibilidades\": []\n    }\n  ],\n  \"pagina\": 0,\n  \"tamanho\": 5,\n  \"totalItens\": 15,\n  \"totalPaginas\": 3\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -1871,6 +2092,17 @@
               "cookie": [],
               "body": "{\n  \"id\": 14,\n  \"titulo\": \"Aulas de violão para iniciantes\",\n  \"descricao\": \"Aulas presenciais de violão popular, com repertório escolhido pelo aluno. Duração de 1 hora.\",\n  \"categoria\": \"AULAS\",\n  \"cidade\": \"Florianópolis\",\n  \"modalidade\": \"VENDA\",\n  \"preco\": 80,\n  \"habilidadeDesejada\": \"\",\n  \"status\": \"ATIVO\",\n  \"usuarioId\": 3,\n  \"usuarioNome\": \"Paula Profissional\",\n  \"criadoEm\": \"2026-11-17T23:17:13.544018\",\n  \"categoriaRotulo\": \"Aulas e instrução\",\n  \"imagem\": null,\n  \"unidade\": \"\",\n  \"autor\": \"Paula Profissional\",\n  \"avatar\": null,\n  \"estrelas\": null,\n  \"exemplo\": false,\n  \"mediaAvaliacoesAnuncio\": null,\n  \"quantidadeAvaliacoesAnuncio\": 0,\n  \"disponibilidades\": [\n    {\n      \"diaSemana\": \"SABADO\",\n      \"periodo\": \"MANHA\"\n    }\n  ]\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -1925,6 +2157,17 @@
               ],
               "cookie": [],
               "body": "{\n  \"codigo\": \"NAO_ENCONTRADO\",\n  \"mensagem\": \"Anúncio não encontrado\",\n  \"campos\": {}\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+                ]
+              }
             }
           ]
         },
@@ -2033,6 +2276,17 @@
               "cookie": [],
               "body": "{\n  \"id\": 14,\n  \"titulo\": \"Aulas de violão e canto para iniciantes\",\n  \"descricao\": \"Aulas presenciais de violão popular, com repertório escolhido pelo aluno. Duração de 1 hora.\",\n  \"categoria\": \"AULAS\",\n  \"cidade\": \"Florianópolis\",\n  \"modalidade\": \"VENDA\",\n  \"preco\": 95,\n  \"habilidadeDesejada\": \"\",\n  \"status\": \"ATIVO\",\n  \"usuarioId\": 3,\n  \"usuarioNome\": \"Paula Profissional\",\n  \"criadoEm\": \"2026-11-17T23:17:13.544018\",\n  \"categoriaRotulo\": \"Aulas e instrução\",\n  \"imagem\": null,\n  \"unidade\": \"\",\n  \"autor\": \"Paula Profissional\",\n  \"avatar\": null,\n  \"estrelas\": null,\n  \"exemplo\": false,\n  \"mediaAvaliacoesAnuncio\": null,\n  \"quantidadeAvaliacoesAnuncio\": 0,\n  \"disponibilidades\": [\n    {\n      \"diaSemana\": \"SABADO\",\n      \"periodo\": \"MANHA\"\n    }\n  ]\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -2140,6 +2394,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"ACESSO_NEGADO\",\n  \"mensagem\": \"Você não é o dono deste anúncio\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -2245,6 +2510,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"DADOS_INVALIDOS\",\n  \"mensagem\": \"Revise os campos informados.\",\n  \"campos\": {\n    \"preco\": \"must be greater than or equal to 0.01\"\n  }\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -2349,6 +2625,17 @@
               ],
               "cookie": [],
               "body": "{\n  \"codigo\": \"DADOS_INVALIDOS\",\n  \"mensagem\": \"Revise os campos informados.\",\n  \"campos\": {\n    \"categoria\": \"Categoria é obrigatória\",\n    \"cidade\": \"Cidade é obrigatória\",\n    \"descricao\": \"Descrição é obrigatória\",\n    \"modalidade\": \"Modalidade é obrigatória\",\n    \"titulo\": \"Título é obrigatório\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
             }
           ]
         },
@@ -2457,6 +2744,17 @@
               "cookie": [],
               "body": "{\n  \"id\": 15,\n  \"titulo\": \"Conserto de bicicletas\",\n  \"descricao\": \"Revisão de freios, câmbio e troca de câmara.\",\n  \"categoria\": \"MANUTENCAO\",\n  \"cidade\": \"Florianópolis\",\n  \"modalidade\": \"TROCA\",\n  \"preco\": null,\n  \"habilidadeDesejada\": \"Aulas de inglês\",\n  \"status\": \"INATIVO\",\n  \"usuarioId\": 3,\n  \"usuarioNome\": \"Paula Profissional\",\n  \"criadoEm\": \"2026-11-17T23:17:13.702214\",\n  \"categoriaRotulo\": \"Manutenção e reparos\",\n  \"imagem\": null,\n  \"unidade\": \"\",\n  \"autor\": \"Paula Profissional\",\n  \"avatar\": null,\n  \"estrelas\": null,\n  \"exemplo\": false,\n  \"mediaAvaliacoesAnuncio\": null,\n  \"quantidadeAvaliacoesAnuncio\": 0,\n  \"disponibilidades\": []\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -2556,6 +2854,17 @@
               "cookie": [],
               "body": "{\n  \"itens\": [\n    {\n      \"id\": 15,\n      \"titulo\": \"Conserto de bicicletas\",\n      \"descricao\": \"Revisão de freios, câmbio e troca de câmara.\",\n      \"categoria\": \"MANUTENCAO\",\n      \"cidade\": \"Florianópolis\",\n      \"modalidade\": \"TROCA\",\n      \"preco\": null,\n      \"habilidadeDesejada\": \"Aulas de inglês\",\n      \"status\": \"INATIVO\",\n      \"usuarioId\": 3,\n      \"usuarioNome\": \"Paula Profissional\",\n      \"criadoEm\": \"2026-11-17T23:17:13.702214\",\n      \"categoriaRotulo\": \"Manutenção e reparos\",\n      \"imagem\": null,\n      \"unidade\": \"\",\n      \"autor\": \"Paula Profissional\",\n      \"avatar\": null,\n      \"estrelas\": null,\n      \"exemplo\": false,\n      \"mediaAvaliacoesAnuncio\": null,\n      \"quantidadeAvaliacoesAnuncio\": 0,\n      \"disponibilidades\": []\n    },\n    {\n      \"id\": 14,\n      \"titulo\": \"Aulas de violão e canto para iniciantes\",\n      \"descricao\": \"Aulas presenciais de violão popular, com repertório escolhido pelo aluno. Duração de 1 hora.\",\n      \"categoria\": \"AULAS\",\n      \"cidade\": \"Florianópolis\",\n      \"modalidade\": \"VENDA\",\n      \"preco\": 95,\n      \"habilidadeDesejada\": \"\",\n      \"status\": \"ATIVO\",\n      \"usuarioId\": 3,\n      \"usuarioNome\": \"Paula Profissional\",\n      \"criadoEm\": \"2026-11-17T23:17:13.544018\",\n      \"categoriaRotulo\": \"Aulas e instrução\",\n      \"imagem\": null,\n      \"unidade\": \"\",\n      \"autor\": \"Paula Profissional\",\n      \"avatar\": null,\n      \"estrelas\": null,\n      \"exemplo\": false,\n      \"mediaAvaliacoesAnuncio\": null,\n      \"quantidadeAvaliacoesAnuncio\": 0,\n      \"disponibilidades\": [\n        {\n          \"diaSemana\": \"SABADO\",\n          \"periodo\": \"MANHA\"\n        }\n      ]\n    }\n  ],\n  \"pagina\": 0,\n  \"tamanho\": 20,\n  \"totalItens\": 2,\n  \"totalPaginas\": 1\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -2630,6 +2939,17 @@
               "cookie": [],
               "body": ""
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -2684,6 +3004,17 @@
               ],
               "cookie": [],
               "body": "{\n  \"codigo\": \"NAO_ENCONTRADO\",\n  \"mensagem\": \"Anúncio não encontrado\",\n  \"campos\": {}\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+                ]
+              }
             }
           ]
         }
@@ -2787,6 +3118,17 @@
               "cookie": [],
               "body": "{\n  \"itens\": [\n    {\n      \"id\": 14,\n      \"titulo\": \"Aulas de violão e canto para iniciantes\",\n      \"descricao\": \"Aulas presenciais de violão popular, com repertório escolhido pelo aluno. Duração de 1 hora.\",\n      \"categoria\": \"AULAS\",\n      \"cidade\": \"Florianópolis\",\n      \"modalidade\": \"VENDA\",\n      \"preco\": 95,\n      \"habilidadeDesejada\": \"\",\n      \"status\": \"ATIVO\",\n      \"usuarioId\": 3,\n      \"usuarioNome\": \"Paula Profissional\",\n      \"criadoEm\": \"2026-11-17T23:17:13.544018\",\n      \"categoriaRotulo\": \"Aulas e instrução\",\n      \"imagem\": null,\n      \"unidade\": \"\",\n      \"autor\": \"Paula Profissional\",\n      \"avatar\": null,\n      \"estrelas\": null,\n      \"exemplo\": false,\n      \"mediaAvaliacoesAnuncio\": null,\n      \"quantidadeAvaliacoesAnuncio\": 0,\n      \"disponibilidades\": [\n        {\n          \"diaSemana\": \"SABADO\",\n          \"periodo\": \"MANHA\"\n        }\n      ]\n    }\n  ],\n  \"pagina\": 0,\n  \"tamanho\": 5,\n  \"totalItens\": 1,\n  \"totalPaginas\": 1\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -2884,6 +3226,17 @@
               "cookie": [],
               "body": "{\n  \"itens\": [\n    {\n      \"id\": 14,\n      \"titulo\": \"Aulas de violão e canto para iniciantes\",\n      \"descricao\": \"Aulas presenciais de violão popular, com repertório escolhido pelo aluno. Duração de 1 hora.\",\n      \"categoria\": \"AULAS\",\n      \"cidade\": \"Florianópolis\",\n      \"modalidade\": \"VENDA\",\n      \"preco\": 95,\n      \"habilidadeDesejada\": \"\",\n      \"status\": \"ATIVO\",\n      \"usuarioId\": 3,\n      \"usuarioNome\": \"Paula Profissional\",\n      \"criadoEm\": \"2026-11-17T23:17:13.544018\",\n      \"categoriaRotulo\": \"Aulas e instrução\",\n      \"imagem\": null,\n      \"unidade\": \"\",\n      \"autor\": \"Paula Profissional\",\n      \"avatar\": null,\n      \"estrelas\": null,\n      \"exemplo\": false,\n      \"mediaAvaliacoesAnuncio\": null,\n      \"quantidadeAvaliacoesAnuncio\": 0,\n      \"disponibilidades\": [\n        {\n          \"diaSemana\": \"SABADO\",\n          \"periodo\": \"MANHA\"\n        }\n      ]\n    },\n    {\n      \"id\": 1,\n      \"titulo\": \"Aula de Futebol\",\n      \"descricao\": \"Ter/Qui · 18h–19h\\nTurma reduzida\",\n      \"categoria\": \"AULAS\",\n      \"cidade\": \"Madrid / ES\",\n      \"modalidade\": \"VENDA\",\n      \"preco\": 100,\n      \"habilidadeDesejada\": \"\",\n      \"status\": \"ATIVO\",\n      \"usuarioId\": 1,\n      \"usuarioNome\": \"Exemplos ilustrativos\",\n      \"criadoEm\": \"2026-10-19T00:00:00\",\n      \"categoriaRotulo\": \"Esportes\",\n      \"imagem\": \"images/legado/aula-futebol.jpg\",\n      \"unidade\": \"/mês\",\n      \"autor\": \"Vini Jr.\",\n      \"avatar\": \"images/legado/perfil-vini.png\",\n      \"estrelas\": 5,\n      \"exemplo\": true,\n      \"mediaAvaliacoesAnuncio\": null,\n      \"quantidadeAvaliacoesAnuncio\": 0,\n      \"disponibilidades\": []\n    },\n    {\n      \"id\": 2,\n      \"titulo\": \"Aula de Jiu-jitsu\",\n      \"descricao\": \"Seg/Sex · 14h–16h\\nAula individual\",\n      \"categoria\": \"AULAS\",\n      \"cidade\": \"Guarulhos / SP\",\n      \"modalidade\": \"VENDA\",\n      \"preco\": 80,\n      \"habilidadeDesejada\": \"\",\n      \"status\": \"ATIVO\",\n      \"usuarioId\": 1,\n      \"usuarioNome\": \"Exemplos ilustrativos\",\n      \"criadoEm\": \"2026-10-18T23:59:00\",\n      \"categoriaRotulo\": \"Esportes\",\n      \"imagem\": \"images/legado/aula-jiu-jitsu.jpg\",\n      \"unidade\": \"/VIP\",\n      \"autor\": \"Charles Oliveira\",\n      \"avatar\": \"images/legado/perfil-charles.jpg\",\n      \"estrelas\": 5,\n      \"exemplo\": true,\n      \"mediaAvaliacoesAnuncio\": null,\n      \"quantidadeAvaliacoesAnuncio\": 0,\n      \"disponibilidades\": []\n    },\n    {\n      \"id\": 4,\n      \"titulo\": \"Capinador Terreno\",\n      \"descricao\": \"Limpeza de terrenos\\nManutenção de jardins\",\n      \"categoria\": \"MANUTENCAO\",\n      \"cidade\": \"Ribeirão do Sul / SP\",\n      \"modalidade\": \"VENDA\",\n      \"preco\": 100,\n      \"habilidadeDesejada\": \"\",\n      \"status\": \"ATIVO\",\n      \"usuarioId\": 1,\n      \"usuarioNome\": \"Exemplos ilustrativos\",\n      \"criadoEm\": \"2026-10-18T23:57:00\",\n      \"categoriaRotulo\": \"Serviço\",\n      \"imagem\": \"images/legado/capinador.gif\",\n      \"unidade\": \"/dia\",\n      \"autor\": \"Emerson Vinicius\",\n      \"avatar\": \"images/legado/avatar-emerson.jpg\",\n      \"estrelas\": 1,\n      \"exemplo\": true,\n      \"mediaAvaliacoesAnuncio\": null,\n      \"quantidadeAvaliacoesAnuncio\": 0,\n      \"disponibilidades\": []\n    },\n    {\n      \"id\": 6,\n      \"titulo\": \"Eletricista residencial\",\n      \"descricao\": \"Troca de tomadas e instalação de luminárias\\nAtendimento com horário combinado\",\n      \"categoria\": \"MANUTENCAO\",\n      \"cidade\": \"Florianópolis / SC\",\n      \"modalidade\": \"VENDA\",\n      \"preco\": 120,\n      \"habilidadeDesejada\": \"\",\n      \"status\": \"ATIVO\",\n      \"usuarioId\": 1,\n      \"usuarioNome\": \"Exemplos ilustrativos\",\n      \"criadoEm\": \"2026-10-18T23:55:00\",\n      \"categoriaRotulo\": \"Elétrica\",\n      \"imagem\": \"images/legado/servico-eletricista.webp\",\n      \"unidade\": \"/hora\",\n      \"autor\": \"Perfil ilustrativo\",\n      \"avatar\": null,\n      \"estrelas\": null,\n      \"exemplo\": true,\n      \"mediaAvaliacoesAnuncio\": null,\n      \"quantidadeAvaliacoesAnuncio\": 0,\n      \"disponibilidades\": []\n    }\n  ],\n  \"pagina\": 0,\n  \"tamanho\": 5,\n  \"totalItens\": 6,\n  \"totalPaginas\": 2\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -2973,6 +3326,17 @@
               "cookie": [],
               "body": "{\n  \"itens\": [\n    {\n      \"id\": 14,\n      \"titulo\": \"Aulas de violão e canto para iniciantes\",\n      \"descricao\": \"Aulas presenciais de violão popular, com repertório escolhido pelo aluno. Duração de 1 hora.\",\n      \"categoria\": \"AULAS\",\n      \"cidade\": \"Florianópolis\",\n      \"modalidade\": \"VENDA\",\n      \"preco\": 95,\n      \"habilidadeDesejada\": \"\",\n      \"status\": \"ATIVO\",\n      \"usuarioId\": 3,\n      \"usuarioNome\": \"Paula Profissional\",\n      \"criadoEm\": \"2026-11-17T23:17:13.544018\",\n      \"categoriaRotulo\": \"Aulas e instrução\",\n      \"imagem\": null,\n      \"unidade\": \"\",\n      \"autor\": \"Paula Profissional\",\n      \"avatar\": null,\n      \"estrelas\": null,\n      \"exemplo\": false,\n      \"mediaAvaliacoesAnuncio\": null,\n      \"quantidadeAvaliacoesAnuncio\": 0,\n      \"disponibilidades\": [\n        {\n          \"diaSemana\": \"SABADO\",\n          \"periodo\": \"MANHA\"\n        }\n      ]\n    }\n  ],\n  \"pagina\": 0,\n  \"tamanho\": 5,\n  \"totalItens\": 1,\n  \"totalPaginas\": 1\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -3061,6 +3425,17 @@
               ],
               "cookie": [],
               "body": "{\n  \"itens\": [\n    {\n      \"id\": 3,\n      \"nome\": \"Paula Profissional\",\n      \"tituloProfissional\": \"Professora de violão\",\n      \"bio\": null,\n      \"cidade\": \"Florianópolis\",\n      \"fotoUrl\": null,\n      \"capaUrl\": null,\n      \"linkedinUrl\": null,\n      \"instagramUrl\": null,\n      \"siteUrl\": null,\n      \"perfilPublico\": true,\n      \"especialidades\": null,\n      \"criadoEm\": \"2026-11-17T23:17:07.503434\",\n      \"mediaNotas\": null,\n      \"quantidadeAvaliacoes\": 0,\n      \"disponivelTrabalhos\": false,\n      \"totalSeguidores\": 0,\n      \"trabalhosConcluidos\": 0,\n      \"resumoOfertas\": [\n        {\n          \"profissionalId\": 3,\n          \"categoria\": \"AULAS\",\n          \"modalidade\": \"VENDA\",\n          \"quantidade\": 1,\n          \"precoMinimo\": 95,\n          \"precoMaximo\": 95\n        }\n      ]\n    }\n  ],\n  \"pagina\": 0,\n  \"tamanho\": 12,\n  \"totalItens\": 1,\n  \"totalPaginas\": 1\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         },
@@ -3167,6 +3542,17 @@
               "cookie": [],
               "body": "{\n  \"itens\": [\n    {\n      \"id\": 2,\n      \"nome\": \"Administrador SkillSwap\",\n      \"tituloProfissional\": \"Equipe de moderação\",\n      \"bio\": null,\n      \"cidade\": \"Florianópolis\",\n      \"fotoUrl\": null,\n      \"capaUrl\": null,\n      \"linkedinUrl\": null,\n      \"instagramUrl\": null,\n      \"siteUrl\": null,\n      \"perfilPublico\": true,\n      \"especialidades\": null,\n      \"criadoEm\": \"2026-11-17T23:17:07.408957\",\n      \"mediaNotas\": null,\n      \"quantidadeAvaliacoes\": 0,\n      \"disponivelTrabalhos\": false,\n      \"totalSeguidores\": 0,\n      \"trabalhosConcluidos\": 0\n    },\n    {\n      \"id\": 3,\n      \"nome\": \"Paula Profissional\",\n      \"tituloProfissional\": \"Professora de violão\",\n      \"bio\": null,\n      \"cidade\": \"Florianópolis\",\n      \"fotoUrl\": null,\n      \"capaUrl\": null,\n      \"linkedinUrl\": null,\n      \"instagramUrl\": null,\n      \"siteUrl\": null,\n      \"perfilPublico\": true,\n      \"especialidades\": null,\n      \"criadoEm\": \"2026-11-17T23:17:07.503434\",\n      \"mediaNotas\": null,\n      \"quantidadeAvaliacoes\": 0,\n      \"disponivelTrabalhos\": false,\n      \"totalSeguidores\": 0,\n      \"trabalhosConcluidos\": 0\n    },\n    {\n      \"id\": 4,\n      \"nome\": \"Carlos Cliente\",\n      \"tituloProfissional\": null,\n      \"bio\": null,\n      \"cidade\": \"Florianópolis\",\n      \"fotoUrl\": null,\n      \"capaUrl\": null,\n      \"linkedinUrl\": null,\n      \"instagramUrl\": null,\n      \"siteUrl\": null,\n      \"perfilPublico\": true,\n      \"especialidades\": null,\n      \"criadoEm\": \"2026-11-17T23:17:07.59699\",\n      \"mediaNotas\": null,\n      \"quantidadeAvaliacoes\": 0,\n      \"disponivelTrabalhos\": false,\n      \"totalSeguidores\": 0,\n      \"trabalhosConcluidos\": 0\n    }\n  ],\n  \"pagina\": 0,\n  \"tamanho\": 10,\n  \"totalItens\": 3,\n  \"totalPaginas\": 1\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -3239,6 +3625,17 @@
               ],
               "cookie": [],
               "body": "{\n  \"codigo\": \"DADOS_INVALIDOS\",\n  \"mensagem\": \"O preço mínimo não pode ser maior que o preço máximo.\",\n  \"campos\": {}\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
             }
           ]
         }
@@ -3350,6 +3747,17 @@
               "cookie": [],
               "body": "{\n  \"id\": 3,\n  \"nome\": \"Paula Profissional\",\n  \"tituloProfissional\": \"Professora de violão\",\n  \"bio\": \"Dou aulas há 8 anos.\",\n  \"cidade\": \"Florianópolis\",\n  \"fotoUrl\": null,\n  \"capaUrl\": null,\n  \"linkedinUrl\": null,\n  \"instagramUrl\": null,\n  \"siteUrl\": null,\n  \"perfilPublico\": true,\n  \"especialidades\": \"Violão, canto\",\n  \"criadoEm\": \"2026-11-17T23:17:07.503434\",\n  \"mediaNotas\": null,\n  \"quantidadeAvaliacoes\": 0,\n  \"disponivelTrabalhos\": true,\n  \"totalSeguidores\": 0,\n  \"trabalhosConcluidos\": 0\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -3361,6 +3769,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.collectionVariables.set('experienciaId', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
                 ]
               }
             }
@@ -3547,6 +3964,109 @@
               "cookie": [],
               "body": "[\n  {\n    \"id\": 1,\n    \"cargo\": \"Professora de música\",\n    \"organizacao\": \"Escola Som Livre\",\n    \"cidade\": \"Florianópolis\",\n    \"dataInicio\": \"2019-03-01\",\n    \"dataFim\": null,\n    \"descricao\": \"Turmas de violão infantil e adulto.\"\n  }\n]"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar experiência por ID → 200",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{profissionalEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{profissionalSenha}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/experiencias/{{experienciaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "experiencias",
+                "{{experienciaId}}"
+              ]
+            },
+            "description": "Adicionado na auditoria de 23/11/2026. Executar e salvar a resposta real pelo Postman. Sem exemplo de resposta fabricado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK — HTTP/H2 2026-11-23T16:40:40.735675800Z",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{profissionalEmail}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{profissionalSenha}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/experiencias/{{experienciaId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "experiencias",
+                    "{{experienciaId}}"
+                  ]
+                },
+                "description": "Adicionado na auditoria de 23/11/2026. Executar e salvar a resposta real pelo Postman. Sem exemplo de resposta fabricado."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\"id\":1,\"cargo\":\"Professor\",\"organizacao\":\"Escola\",\"cidade\":null,\"dataInicio\":\"2022-01-01\",\"dataFim\":null,\"descricao\":null}"
+            }
           ]
         },
         {
@@ -3654,6 +4174,17 @@
               "cookie": [],
               "body": "{\n  \"id\": 1,\n  \"cargo\": \"Coordenadora de música\",\n  \"organizacao\": \"Escola Som Livre\",\n  \"cidade\": \"Florianópolis\",\n  \"dataInicio\": \"2019-03-01\",\n  \"dataFim\": null,\n  \"descricao\": \"Coordenação pedagógica.\"\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -3759,6 +4290,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"DADOS_INVALIDOS\",\n  \"mensagem\": \"Revise os campos informados.\",\n  \"campos\": {\n    \"dataInicio\": \"must be a date in the past or in the present\"\n  }\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -3770,6 +4312,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.collectionVariables.set('certificacaoId', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
                 ]
               }
             }
@@ -3882,6 +4433,98 @@
           ]
         },
         {
+          "name": "Consultar certificação por ID → 200",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{profissionalEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{profissionalSenha}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/certificacoes/{{certificacaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "certificacoes",
+                "{{certificacaoId}}"
+              ]
+            },
+            "description": "Adicionado na auditoria de 23/11/2026. Executar e salvar a resposta real pelo Postman. Sem exemplo de resposta fabricado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK — HTTP/H2 2026-11-23T16:40:40.735675800Z",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{profissionalEmail}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{profissionalSenha}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/certificacoes/{{certificacaoId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "certificacoes",
+                    "{{certificacaoId}}"
+                  ]
+                },
+                "description": "Adicionado na auditoria de 23/11/2026. Executar e salvar a resposta real pelo Postman. Sem exemplo de resposta fabricado."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\"id\":1,\"nome\":\"Música\",\"emissor\":\"Escola\",\"dataEmissao\":\"2022-01-01\",\"dataValidade\":null,\"urlCredencial\":null}"
+            }
+          ]
+        },
+        {
           "name": "Excluir certificação → 204",
           "request": {
             "method": "DELETE",
@@ -3952,6 +4595,17 @@
               "header": [],
               "cookie": [],
               "body": ""
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
             }
           ]
         },
@@ -4026,6 +4680,17 @@
               "header": [],
               "cookie": [],
               "body": ""
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
             }
           ]
         }
@@ -4141,6 +4806,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"DADOS_INVALIDOS\",\n  \"mensagem\": \"Não é possível abrir uma conversa consigo mesmo\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -4152,6 +4828,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.collectionVariables.set('conversaId', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
                 ]
               }
             }
@@ -4378,6 +5063,17 @@
               "cookie": [],
               "body": "{\n  \"id\": 2,\n  \"conversaId\": 1,\n  \"propostaId\": null,\n  \"acordoId\": null,\n  \"anuncioId\": null,\n  \"anuncioTitulo\": null,\n  \"cidade\": null,\n  \"modalidade\": null,\n  \"preco\": null,\n  \"remetenteId\": 3,\n  \"remetenteNome\": \"Paula Profissional\",\n  \"conteudo\": \"Tenho sim, às 9h. Pode enviar a proposta.\",\n  \"enviadoEm\": \"2026-11-17T23:17:16.613835602\",\n  \"proposta\": null\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -4389,6 +5085,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.collectionVariables.set('propostaId', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
                 ]
               }
             }
@@ -4611,6 +5316,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"DADOS_INVALIDOS\",\n  \"mensagem\": \"Revise os campos informados.\",\n  \"campos\": {\n    \"parcelas\": \"must be less than or equal to 12\"\n  }\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -4716,6 +5432,17 @@
               "cookie": [],
               "body": "{\n  \"itens\": [\n    {\n      \"id\": 1,\n      \"anuncioId\": 14,\n      \"anuncioTitulo\": \"Aulas de violão e canto para iniciantes\",\n      \"proponenteId\": 4,\n      \"proponenteNome\": \"Carlos Cliente\",\n      \"mensagemInicial\": \"Aulas de violão\",\n      \"status\": \"PENDENTE\",\n      \"criadoEm\": \"2026-11-17T23:17:16.790889\",\n      \"servico\": \"Aulas de violão\",\n      \"escopo\": \"Quatro aulas de 1 hora aos sábados.\",\n      \"formaPagamento\": \"PARCELADO\",\n      \"valor\": 320,\n      \"parcelas\": 4,\n      \"duracao\": \"1 mês\",\n      \"validadeEm\": \"2027-01-31\"\n    }\n  ],\n  \"pagina\": 0,\n  \"tamanho\": 20,\n  \"totalItens\": 1,\n  \"totalPaginas\": 1\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -4796,6 +5523,17 @@
               ],
               "cookie": [],
               "body": "{\n  \"codigo\": \"ACESSO_NEGADO\",\n  \"mensagem\": \"Você não é o dono deste anúncio\",\n  \"campos\": {}\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
             }
           ]
         },
@@ -4878,6 +5616,17 @@
               "cookie": [],
               "body": "{\n  \"id\": 1,\n  \"anuncioId\": 14,\n  \"anuncioTitulo\": \"Aulas de violão e canto para iniciantes\",\n  \"proponenteId\": 4,\n  \"proponenteNome\": \"Carlos Cliente\",\n  \"mensagemInicial\": \"Aulas de violão\",\n  \"status\": \"ACEITA\",\n  \"criadoEm\": \"2026-11-17T23:17:16.790889\",\n  \"servico\": \"Aulas de violão\",\n  \"escopo\": \"Quatro aulas de 1 hora aos sábados.\",\n  \"formaPagamento\": \"PARCELADO\",\n  \"valor\": 320,\n  \"parcelas\": 4,\n  \"duracao\": \"1 mês\",\n  \"validadeEm\": \"2027-01-31\"\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -4958,6 +5707,17 @@
               ],
               "cookie": [],
               "body": "{\n  \"codigo\": \"CONFLITO\",\n  \"mensagem\": \"Proposta não está pendente\",\n  \"campos\": {}\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
             }
           ]
         },
@@ -5045,7 +5805,18 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set('acordoId', pm.response.json()[0].id);"
+                  "const acordo = pm.response.json().find(a => a.propostaId === Number(pm.collectionVariables.get('propostaId')));",
+                  "pm.test('Acordo da proposta criada', () => pm.expect(acordo).to.exist);",
+                  "if (acordo) pm.collectionVariables.set('acordoId', acordo.id);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
                 ]
               }
             }
@@ -5158,6 +5929,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"CONFLITO\",\n  \"mensagem\": \"Acordo não está concluído\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -5239,6 +6021,17 @@
               "cookie": [],
               "body": "{\n  \"id\": 1,\n  \"propostaId\": 1,\n  \"anuncioId\": 14,\n  \"anuncioTitulo\": \"Aulas de violão e canto para iniciantes\",\n  \"anuncianteId\": 3,\n  \"anuncianteNome\": \"Paula Profissional\",\n  \"proponenteId\": 4,\n  \"proponenteNome\": \"Carlos Cliente\",\n  \"status\": \"EM_ANDAMENTO\",\n  \"criadoEm\": \"2026-11-17T23:17:17.316155\",\n  \"concluidoEm\": null,\n  \"conclusaoConfirmadaAnunciante\": true,\n  \"conclusaoConfirmadaProponente\": false\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -5319,6 +6112,17 @@
               ],
               "cookie": [],
               "body": "{\n  \"id\": 1,\n  \"propostaId\": 1,\n  \"anuncioId\": 14,\n  \"anuncioTitulo\": \"Aulas de violão e canto para iniciantes\",\n  \"anuncianteId\": 3,\n  \"anuncianteNome\": \"Paula Profissional\",\n  \"proponenteId\": 4,\n  \"proponenteNome\": \"Carlos Cliente\",\n  \"status\": \"CONCLUIDO\",\n  \"criadoEm\": \"2026-11-17T23:17:17.316155\",\n  \"concluidoEm\": \"2026-11-17T23:17:17.934686047\",\n  \"conclusaoConfirmadaAnunciante\": true,\n  \"conclusaoConfirmadaProponente\": true\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         },
@@ -5429,6 +6233,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"DADOS_INVALIDOS\",\n  \"mensagem\": \"Revise os campos informados.\",\n  \"campos\": {\n    \"nota\": \"Nota máxima é 5\"\n  }\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -5440,6 +6255,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.collectionVariables.set('avaliacaoId', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
                 ]
               }
             }
@@ -5662,6 +6486,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"CONFLITO\",\n  \"mensagem\": \"Você já avaliou este acordo\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -5741,6 +6576,17 @@
               "cookie": [],
               "body": "{\n  \"id\": 1,\n  \"propostaId\": 1,\n  \"anuncioId\": 14,\n  \"anuncioTitulo\": \"Aulas de violão e canto para iniciantes\",\n  \"anuncianteId\": 3,\n  \"anuncianteNome\": \"Paula Profissional\",\n  \"proponenteId\": 4,\n  \"proponenteNome\": \"Carlos Cliente\",\n  \"status\": \"CONCLUIDO\",\n  \"criadoEm\": \"2026-11-17T23:17:17.316155\",\n  \"concluidoEm\": \"2026-11-17T23:17:17.934686\",\n  \"conclusaoConfirmadaAnunciante\": true,\n  \"conclusaoConfirmadaProponente\": true\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -5797,6 +6643,17 @@
               ],
               "cookie": [],
               "body": "[\n  {\n    \"id\": 1,\n    \"avaliadorNome\": \"Carlos Cliente\",\n    \"nota\": 5,\n    \"notaAnuncio\": 5,\n    \"depoimento\": \"Aulas muito bem explicadas e pontuais.\",\n    \"criadoEm\": \"2026-11-17T23:17:18.171334\",\n    \"respostaProfissional\": null\n  }\n]"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         },
@@ -5877,6 +6734,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"CONFLITO\",\n  \"mensagem\": \"O anúncio possui 4 negociação(ões), conversa(s) ou comentário(s) vinculados e não pode ser excluído. Pause o anúncio.\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -5956,6 +6824,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"CONFLITO\",\n  \"mensagem\": \"A conta possui 7 registro(s) de negócio vinculados (anúncios, negociações, avaliações ou conteúdo). Pause o perfil em vez de excluir.\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
           ]
         }
       ]
@@ -5972,6 +6851,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.collectionVariables.set('comentarioId', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
                 ]
               }
             }
@@ -6142,6 +7030,89 @@
               "cookie": [],
               "body": "{\n  \"itens\": [\n    {\n      \"id\": 1,\n      \"anuncioId\": 14,\n      \"respostaAId\": null,\n      \"autorNome\": \"Carlos Cliente\",\n      \"conteudo\": \"As aulas incluem material?\",\n      \"criadoEm\": \"2026-11-17T23:17:19\",\n      \"podeResponder\": false,\n      \"podeDenunciar\": false\n    }\n  ],\n  \"pagina\": 0,\n  \"tamanho\": 30,\n  \"totalItens\": 1,\n  \"totalPaginas\": 1\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar comentário por ID → 200",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/anuncios/{{anuncioId}}/comentarios/{{comentarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "anuncios",
+                "{{anuncioId}}",
+                "comentarios",
+                "{{comentarioId}}"
+              ]
+            },
+            "description": "Adicionado na auditoria de 23/11/2026. Executar e salvar a resposta real pelo Postman. Sem exemplo de resposta fabricado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK — HTTP/H2 2026-11-23T16:40:40.735675800Z",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/anuncios/{{anuncioId}}/comentarios/{{comentarioId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "anuncios",
+                    "{{anuncioId}}",
+                    "comentarios",
+                    "{{comentarioId}}"
+                  ]
+                },
+                "description": "Adicionado na auditoria de 23/11/2026. Executar e salvar a resposta real pelo Postman. Sem exemplo de resposta fabricado."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\"id\":1,\"anuncioId\":1,\"respostaAId\":null,\"autorNome\":\"Paula Profissional\",\"conteudo\":\"Informação de teste\",\"criadoEm\":\"2026-11-23T13:40:40.091676\",\"podeResponder\":false,\"podeDenunciar\":false}"
+            }
           ]
         },
         {
@@ -6252,6 +7223,17 @@
               ],
               "cookie": [],
               "body": "{\n  \"id\": 1,\n  \"anuncioId\": 14,\n  \"respostaAId\": null,\n  \"autorNome\": \"Carlos Cliente\",\n  \"conteudo\": \"As aulas incluem material de apoio?\",\n  \"criadoEm\": \"2026-11-17T23:17:19\",\n  \"podeResponder\": true,\n  \"podeDenunciar\": false\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         },
@@ -6364,6 +7346,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"ACESSO_NEGADO\",\n  \"mensagem\": \"Somente o autor pode alterar o comentário\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -6375,6 +7368,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.collectionVariables.set('respostaId', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
                 ]
               }
             }
@@ -6571,6 +7573,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"CONFLITO\",\n  \"mensagem\": \"Este comentário já tem respostas e não pode ser excluído; edite o texto.\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -6648,6 +7661,17 @@
               "header": [],
               "cookie": [],
               "body": ""
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
             }
           ]
         },
@@ -6732,6 +7756,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"NAO_ENCONTRADO\",\n  \"mensagem\": \"Comentário não encontrado\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
           ]
         }
       ]
@@ -6814,6 +7849,17 @@
               "cookie": [],
               "body": "{\n  \"anunciosAtivos\": 1,\n  \"anunciosPausados\": 0,\n  \"propostasRecebidasPendentes\": 0,\n  \"propostasEnviadasPendentes\": 0,\n  \"acordosEmAndamento\": 0,\n  \"acordosConcluidos\": 1,\n  \"taxaAceitacao\": 100,\n  \"notaMedia\": 5,\n  \"avaliacoesRecebidas\": 1\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -6890,6 +7936,17 @@
               ],
               "cookie": [],
               "body": "{\n  \"anunciosAtivos\": 0,\n  \"anunciosPausados\": 0,\n  \"propostasRecebidasPendentes\": 0,\n  \"propostasEnviadasPendentes\": 0,\n  \"acordosEmAndamento\": 0,\n  \"acordosConcluidos\": 1,\n  \"taxaAceitacao\": null,\n  \"notaMedia\": null,\n  \"avaliacoesRecebidas\": 0\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         },
@@ -6970,6 +8027,17 @@
               "cookie": [],
               "body": "{\n  \"usuarios\": 4,\n  \"anunciosAtivos\": 1,\n  \"propostasPorStatus\": {\n    \"ACEITA\": 1\n  },\n  \"acordosPorStatus\": {\n    \"CONCLUIDO\": 1\n  },\n  \"taxaConclusaoAcordos\": 100,\n  \"mediaAvaliacoes\": 5,\n  \"anunciosAtivosPorCategoria\": {\n    \"AULAS\": 1\n  }\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -7049,6 +8117,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"ACESSO_NEGADO\",\n  \"mensagem\": \"Seu perfil de acesso não permite esta operação.\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
           ]
         }
       ]
@@ -7065,6 +8144,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.collectionVariables.set('denunciaId', pm.response.json().id);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
                 ]
               }
             }
@@ -7279,6 +8367,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"CONFLITO\",\n  \"mensagem\": \"Você já denunciou este conteúdo.\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -7370,6 +8469,17 @@
               "cookie": [],
               "body": "{\n  \"codigo\": \"ACESSO_NEGADO\",\n  \"mensagem\": \"Seu perfil de acesso não permite esta operação.\",\n  \"campos\": {}\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -7460,6 +8570,17 @@
               ],
               "cookie": [],
               "body": "{\n  \"itens\": [\n    {\n      \"id\": 1,\n      \"tipoConteudo\": \"COMENTARIO_ANUNCIO\",\n      \"recursoId\": 1,\n      \"motivo\": \"SPAM\",\n      \"descricao\": \"Teste de moderação\",\n      \"status\": \"ABERTA\",\n      \"criadaEm\": \"2026-11-17T23:17:20.174643\",\n      \"analisadaEm\": null,\n      \"analisadaPor\": null,\n      \"autorId\": 3,\n      \"autorNome\": \"Paula Profissional\",\n      \"trechoConteudo\": \"As aulas incluem material de apoio?\"\n    }\n  ],\n  \"pagina\": 0,\n  \"tamanho\": 20,\n  \"totalItens\": 1,\n  \"totalPaginas\": 1\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         },
@@ -7570,6 +8691,17 @@
               "cookie": [],
               "body": "{\n  \"id\": 1,\n  \"tipoConteudo\": \"COMENTARIO_ANUNCIO\",\n  \"recursoId\": 1,\n  \"motivo\": \"SPAM\",\n  \"descricao\": \"Teste de moderação\",\n  \"status\": \"DESCARTADA\",\n  \"criadaEm\": \"2026-11-17T23:17:20.174643\",\n  \"analisadaEm\": \"2026-11-17T23:17:20.661403192\",\n  \"analisadaPor\": \"admin@skillswap.dev\",\n  \"autorId\": 3,\n  \"autorNome\": \"Paula Profissional\",\n  \"trechoConteudo\": \"As aulas incluem material de apoio?\"\n}"
             }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
           ]
         },
         {
@@ -7678,6 +8810,634 @@
               ],
               "cookie": [],
               "body": "{\n  \"codigo\": \"CONFLITO\",\n  \"mensagem\": \"A denúncia não está no status exigido para esta ação.\",\n  \"campos\": {}\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10 - Consulta de comentário do portfólio (selecionar imagem antes)",
+      "description": "Exemplos HTTP/H2 capturados; Save Response manual pendente. Para executar novamente, selecionar imagem local e seguir a ordem; IDs são capturados dos retornos reais.",
+      "item": [
+        {
+          "name": "Enviar imagem de teste → 201",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{profissionalEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{profissionalSenha}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/uploads",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "uploads"
+              ]
+            },
+            "description": "Selecione uma imagem JPG/PNG/GIF local de até 5 MB no campo file antes de executar. Use somente banco de demonstração.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('fotoUrl', pm.response.json().url);"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 Created — HTTP/H2 2026-11-23T16:40:40.735675800Z",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{profissionalEmail}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{profissionalSenha}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/uploads",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "uploads"
+                  ]
+                },
+                "description": "Selecione uma imagem JPG/PNG/GIF local de até 5 MB no campo file antes de executar. Use somente banco de demonstração.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": ""
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\"url\":\"/api/uploads/9ec2631071657ca6dfba3c48340413a17769e6be8eaccaa6d0c8ef53fa09d46a.png\",\"nomeArquivo\":\"9ec2631071657ca6dfba3c48340413a17769e6be8eaccaa6d0c8ef53fa09d46a.png\",\"tamanhoBytes\":69,\"usoBytes\":69,\"limiteBytes\":104857600}"
+            }
+          ]
+        },
+        {
+          "name": "Criar publicação de teste → 201",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{profissionalEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{profissionalSenha}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/publicacoes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publicacoes"
+              ]
+            },
+            "description": "Adicionado na auditoria de 23/11/2026. Executar e salvar a resposta real pelo Postman. Sem exemplo de resposta fabricado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"legenda\": \"Portfólio de demonstração\",\n  \"fotos\": [\n    \"{{fotoUrl}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('publicacaoId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 Created — HTTP/H2 2026-11-23T16:40:40.735675800Z",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{profissionalEmail}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{profissionalSenha}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/publicacoes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "publicacoes"
+                  ]
+                },
+                "description": "Adicionado na auditoria de 23/11/2026. Executar e salvar a resposta real pelo Postman. Sem exemplo de resposta fabricado.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"legenda\": \"Portfólio de demonstração\",\n  \"fotos\": [\n    \"{{fotoUrl}}\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Location",
+                  "value": "/api/publicacoes/1"
+                }
+              ],
+              "cookie": [],
+              "body": "{\"id\":1,\"profissionalId\":2,\"profissionalNome\":\"Paula Profissional\",\"anuncioId\":null,\"anuncioTitulo\":null,\"legenda\":\"Portfólio de demonstração\",\"fotos\":[\"/api/uploads/9ec2631071657ca6dfba3c48340413a17769e6be8eaccaa6d0c8ef53fa09d46a.png\"],\"criadoEm\":\"2026-11-23T13:40:40.3946766\",\"totalCurtidas\":0,\"curtidaPeloUsuario\":false}"
+            }
+          ]
+        },
+        {
+          "name": "Criar comentário de publicação → 201",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{profissionalEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{profissionalSenha}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/publicacoes/{{publicacaoId}}/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publicacoes",
+                "{{publicacaoId}}",
+                "comentarios"
+              ]
+            },
+            "description": "Adicionado na auditoria de 23/11/2026. Executar e salvar a resposta real pelo Postman. Sem exemplo de resposta fabricado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conteudo\": \"Comentário de demonstração\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('comentarioPublicacaoId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 Created — HTTP/H2 2026-11-23T16:40:40.735675800Z",
+              "originalRequest": {
+                "method": "POST",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{profissionalEmail}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{profissionalSenha}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/publicacoes/{{publicacaoId}}/comentarios",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "publicacoes",
+                    "{{publicacaoId}}",
+                    "comentarios"
+                  ]
+                },
+                "description": "Adicionado na auditoria de 23/11/2026. Executar e salvar a resposta real pelo Postman. Sem exemplo de resposta fabricado.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"conteudo\": \"Comentário de demonstração\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Location",
+                  "value": "/api/publicacoes/1/comentarios/1"
+                }
+              ],
+              "cookie": [],
+              "body": "{\"id\":1,\"publicacaoId\":1,\"respostaAId\":null,\"autorNome\":\"Paula Profissional\",\"conteudo\":\"Comentário de demonstração\",\"criadoEm\":\"2026-11-23T13:40:40.5036785\",\"respostas\":[],\"podeResponder\":true,\"podeDenunciar\":false}"
+            }
+          ]
+        },
+        {
+          "name": "Consultar comentário de publicação por ID → 200",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/publicacoes/{{publicacaoId}}/comentarios/{{comentarioPublicacaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publicacoes",
+                "{{publicacaoId}}",
+                "comentarios",
+                "{{comentarioPublicacaoId}}"
+              ]
+            },
+            "description": "Adicionado na auditoria de 23/11/2026. Executar e salvar a resposta real pelo Postman. Sem exemplo de resposta fabricado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK — HTTP/H2 2026-11-23T16:40:40.735675800Z",
+              "originalRequest": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/publicacoes/{{publicacaoId}}/comentarios/{{comentarioPublicacaoId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "publicacoes",
+                    "{{publicacaoId}}",
+                    "comentarios",
+                    "{{comentarioPublicacaoId}}"
+                  ]
+                },
+                "description": "Adicionado na auditoria de 23/11/2026. Executar e salvar a resposta real pelo Postman. Sem exemplo de resposta fabricado."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\"id\":1,\"publicacaoId\":1,\"respostaAId\":null,\"autorNome\":\"Paula Profissional\",\"conteudo\":\"Comentário de demonstração\",\"criadoEm\":\"2026-11-23T13:40:40.503679\",\"respostas\":[],\"podeResponder\":false,\"podeDenunciar\":false}"
+            }
+          ]
+        },
+        {
+          "name": "Excluir comentário de publicação → 204",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{profissionalEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{profissionalSenha}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/publicacoes/{{publicacaoId}}/comentarios/{{comentarioPublicacaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publicacoes",
+                "{{publicacaoId}}",
+                "comentarios",
+                "{{comentarioPublicacaoId}}"
+              ]
+            },
+            "description": "Adicionado na auditoria de 23/11/2026. Executar e salvar a resposta real pelo Postman. Sem exemplo de resposta fabricado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content — HTTP/H2 2026-11-23T16:40:40.735675800Z",
+              "originalRequest": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{profissionalEmail}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{profissionalSenha}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/publicacoes/{{publicacaoId}}/comentarios/{{comentarioPublicacaoId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "publicacoes",
+                    "{{publicacaoId}}",
+                    "comentarios",
+                    "{{comentarioPublicacaoId}}"
+                  ]
+                },
+                "description": "Adicionado na auditoria de 23/11/2026. Executar e salvar a resposta real pelo Postman. Sem exemplo de resposta fabricado."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Excluir publicação de teste → 204",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{profissionalEmail}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{profissionalSenha}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/publicacoes/{{publicacaoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "publicacoes",
+                "{{publicacaoId}}"
+              ]
+            },
+            "description": "Adicionado na auditoria de 23/11/2026. Executar e salvar a resposta real pelo Postman. Sem exemplo de resposta fabricado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content — HTTP/H2 2026-11-23T16:40:40.735675800Z",
+              "originalRequest": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{profissionalEmail}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{profissionalSenha}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/publicacoes/{{publicacaoId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "publicacoes",
+                    "{{publicacaoId}}"
+                  ]
+                },
+                "description": "Adicionado na auditoria de 23/11/2026. Executar e salvar a resposta real pelo Postman. Sem exemplo de resposta fabricado."
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": ""
             }
           ]
         }
@@ -7793,6 +9553,21 @@
     {
       "key": "denunciaId",
       "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "fotoUrl",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "publicacaoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "comentarioPublicacaoId",
+      "value": "",
       "type": "string"
     }
   ]

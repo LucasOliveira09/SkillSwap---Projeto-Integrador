@@ -56,7 +56,7 @@ class AceiteMysqlIsoladoTest {
             assertThat(prontos.await(10, TimeUnit.SECONDS)).isTrue();
             iniciar.countDown();
             assertThat(java.util.List.of(a.get(30, TimeUnit.SECONDS), b.get(30, TimeUnit.SECONDS)))
-                    .containsExactlyInAnyOrder(200, 400);
+                    .containsExactlyInAnyOrder(200, 409);
         }
         mvc.perform(get("/api/propostas/{id}", segunda).header("Authorization", "Bearer " + clienteDois))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PENDENTE"));

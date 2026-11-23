@@ -7,6 +7,9 @@ Projeto Integrador do grupo **Saptura** — Engenharia de Software, 4º termo.
 - Documentação da API: [docs/documentacao-api.md](docs/documentacao-api.md)
 - Coleção Postman (com variáveis e respostas salvas): [postman/projeto-integrador.postman_collection.json](postman/projeto-integrador.postman_collection.json)
 - Conferência dos requisitos da entrega: [docs/requisitos-entrega.md](docs/requisitos-entrega.md)
+- Diagrama ER e inventário das 23 entidades: [docs/modelo-dados.md](docs/modelo-dados.md)
+- Entrega do professor Sérgio: [docs/entrega-sergio.md](docs/entrega-sergio.md), com [UML de backend do grupo](docs/diagrama-classes-backend.md) e ressalvas dos snapshots PNG
+- Conformidade CRUD e limitações de histórico: [docs/auditoria-crud.md](docs/auditoria-crud.md)
 
 ## Integrantes
 
@@ -119,21 +122,24 @@ Configuração manual: copie `.env.example` para `.env` e defina `DB_PASSWORD`, 
 
 | Comando | O que verifica |
 | --- | --- |
-| `cd backend; ./mvnw test` | 108 testes de integração (MockMvc + H2): CRUD, regras, 400/401/403/404/409, painel |
+| `cd backend; ./mvnw.cmd -B -ntp test` (Windows; `./mvnw test` no Linux) | Auditoria de 23/11/2026: 117 testes contabilizados, 116 aprovados e 1 MySQL ignorado sem configuração; MockMvc/JPA/H2, regras, concorrência e segurança |
 | `npm run test:ci` | Testes Jasmine/Karma do Angular em ChromeHeadless |
 | `npm run typecheck` / `npm run build` | Tipos e build de produção (`dist/skillswap/browser`) |
 
 ### Postman
 
-Importe [postman/projeto-integrador.postman_collection.json](postman/projeto-integrador.postman_collection.json). As variáveis (`baseUrl`, e-mails e senhas de teste, IDs) já vêm preenchidas; execute as pastas na ordem — os scripts de teste guardam os IDs criados. Cada requisição tem a resposta obtida salva. Para regenerar a coleção contra uma API com banco de teste:
+Importe [postman/projeto-integrador.postman_collection.json](postman/projeto-integrador.postman_collection.json). São **92 requisições e 92 respostas**: 83 exemplos anteriores preservados (MySQL) e 9 novos capturados por HTTP real em H2 descartável. As novas capturas não substituem MySQL nem Save Response manual. Execute as pastas em ordem — os scripts guardam os IDs reais. Na pasta 10, selecione uma imagem local no campo `file` do upload; as demais variáveis novas são capturadas dos retornos. O uso manual de **Save Response** precisa ser demonstrado no Postman. Veja o roteiro em [entrega-sergio.md](docs/entrega-sergio.md).
+
+Para regenerar contra uma API com **banco de teste descartável** (o gerador cria/edita/exclui dados e substitui o arquivo indicado; grave uma cópia para preservar evidências anteriores):
 
 ```powershell
-node postman/gerar-colecao.mjs http://127.0.0.1:8080 postman/projeto-integrador.postman_collection.json
+node postman/gerar-colecao.mjs http://127.0.0.1:8080 .runtime/colecao-nova.json
 ```
 
 ## Documentação complementar
 
 - [Documentação da API](docs/documentacao-api.md) e [requisitos da entrega](docs/requisitos-entrega.md)
+- [Modelo de dados](docs/modelo-dados.md), [auditoria CRUD](docs/auditoria-crud.md), [evidências das regras](docs/regras-negocio.md) e [demonstração da negociação](docs/fluxo-negociacao.md)
 - [Backend, operação e publicação](docs/backend.md)
 - [Escopo do MVP](docs/escopo-mvp.md), [política de perfis](docs/politica-perfis.md) e [política de avaliações](docs/politica-avaliacoes.md)
 - [Decisões de arquitetura](docs/decisions/), em especial a [ADR-009](docs/decisions/009-ngmodules-e-http-basic-entrega-final.md)

@@ -39,6 +39,14 @@ public class ExperienciaProfissionalService {
         return ExperienciaProfissionalDTO.de(experiencias.save(experiencia));
     }
 
+    @Transactional(readOnly = true)
+    public ExperienciaProfissionalDTO buscar(Long id, String email) {
+        var usuario = usuarios.findByEmail(email).orElseThrow(() -> new NaoEncontradoException("Usuário não encontrado"));
+        return experiencias.findByIdAndUsuarioId(id, usuario.getId())
+                .map(ExperienciaProfissionalDTO::de)
+                .orElseThrow(() -> new NaoEncontradoException("Experiência não encontrada"));
+    }
+
     @Transactional
     public ExperienciaProfissionalDTO atualizar(Long id, String email, AtualizarExperienciaProfissionalDTO dto) {
         var usuario = usuarios.findByEmail(email).orElseThrow(() -> new NaoEncontradoException("Usuário não encontrado"));

@@ -41,6 +41,14 @@ public class CertificacaoProfissionalService {
         return CertificacaoProfissionalDTO.de(certificacoes.save(certificacao));
     }
 
+    @Transactional(readOnly = true)
+    public CertificacaoProfissionalDTO buscar(Long id, String email) {
+        var usuario = usuarios.findByEmail(email).orElseThrow(() -> new NaoEncontradoException("Usuário não encontrado"));
+        return certificacoes.findByIdAndUsuarioId(id, usuario.getId())
+                .map(CertificacaoProfissionalDTO::de)
+                .orElseThrow(() -> new NaoEncontradoException("Certificação não encontrada"));
+    }
+
     @Transactional
     public CertificacaoProfissionalDTO atualizar(Long id, String email, AtualizarCertificacaoProfissionalDTO dto) {
         var usuario = usuarios.findByEmail(email).orElseThrow(() -> new NaoEncontradoException("Usuário não encontrado"));
