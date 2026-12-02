@@ -34,6 +34,8 @@ export interface Conversa {
   id: number;
   outroParticipanteId: number;
   outroParticipanteNome: string;
+  /** Nome de usuário do outro participante; nulo se o perfil não for público. */
+  outroParticipanteNomeUsuario?: string | null;
   outroFotoUrl: string | null;
   anuncioId: number | null;
   anuncioTitulo: string | null;

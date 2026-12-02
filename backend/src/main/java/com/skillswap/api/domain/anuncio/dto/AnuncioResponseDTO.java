@@ -22,5 +22,7 @@ public record AnuncioResponseDTO(
         String avatar, Integer estrelas, boolean exemplo,
         Double mediaAvaliacoesAnuncio, long quantidadeAvaliacoesAnuncio,
         List<DisponibilidadeAnuncioDTO> disponibilidades,
-        boolean patrocinado
+        boolean patrocinado,
+        /** Nome de usuário do anunciante (link /@nome). */
+        String usuarioNomeUsuario
 ) {}

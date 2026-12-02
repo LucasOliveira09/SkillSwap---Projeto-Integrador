@@ -95,7 +95,7 @@ class ModeracaoControllerTest {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"acao\":\"OCULTAR\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("OCULTADA"));
         mvc.perform(get("/api/publicacoes/{id}", publicacaoId)).andExpect(status().isNotFound());
-        mvc.perform(get("/api/perfis/{id}/publicacoes", profissionalId))
+        mvc.perform(get("/api/perfis/{id}/publicacoes", perfil(profissionalId)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalItens").value(0));
         mvc.perform(get("/api/moderacao/denuncias").header("Authorization", "Bearer " + tokenModerador)
                         .param("status", "OCULTADA"))
@@ -222,7 +222,7 @@ class ModeracaoControllerTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.trechoConteudo").value("Trabalho excelente"));
         mvc.perform(get("/api/usuarios/{id}/avaliacoes", profissionalId))
                 .andExpect(status().isOk()).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("[]"));
-        mvc.perform(get("/api/perfis/{id}", profissionalId)).andExpect(status().isOk())
+        mvc.perform(get("/api/perfis/{id}", perfil(profissionalId))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.mediaNotas").value(org.hamcrest.Matchers.nullValue()))
                 .andExpect(jsonPath("$.quantidadeAvaliacoes").value(0));
         mvc.perform(get("/api/anuncios/{id}", anuncioId)).andExpect(status().isOk())
@@ -233,7 +233,7 @@ class ModeracaoControllerTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("REEXIBIDA"));
         mvc.perform(get("/api/usuarios/{id}/avaliacoes", profissionalId))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(avaliacaoId));
-        mvc.perform(get("/api/perfis/{id}", profissionalId)).andExpect(status().isOk())
+        mvc.perform(get("/api/perfis/{id}", perfil(profissionalId))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.mediaNotas").value(5)).andExpect(jsonPath("$.quantidadeAvaliacoes").value(1));
     }
 
@@ -370,4 +370,13 @@ class ModeracaoControllerTest {
         return tools.jackson.databind.json.JsonMapper.builder().build()
                 .readTree(avaliacao.getResponse().getContentAsString()).get("id").asLong();
     }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.skillswap.api.domain.usuario.UsuarioRepository repositorioUsuariosPerfil;
+
+    /** UUID público do perfil (as rotas /api/perfis não aceitam mais o id sequencial). */
+    private String perfil(Long id) {
+        return repositorioUsuariosPerfil.findById(id).orElseThrow().getUuid();
+    }
+
 }

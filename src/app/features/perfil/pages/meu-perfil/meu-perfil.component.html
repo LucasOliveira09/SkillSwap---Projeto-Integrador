@@ -142,6 +142,28 @@
         <mat-hint>{{ dados.nome.length }}/100</mat-hint>
       </mat-form-field>
 
+      <mat-form-field appearance="outline" class="campo-nome-usuario">
+        <mat-label>Nome de usuário</mat-label>
+        <span matTextPrefix>&#64;</span>
+        <input
+          matInput
+          name="nomeUsuario"
+          [ngModel]="dados.nomeUsuario"
+          (ngModelChange)="digitarNomeUsuario($event)"
+          required
+          maxlength="30"
+          autocapitalize="none"
+          autocomplete="username"
+          spellcheck="false"
+          [disabled]="salvando"
+        />
+        @if (situacaoNomeUsuario(); as situacao) {
+          <mat-hint [class.disponivel]="situacao.disponivel === true" [class.indisponivel]="situacao.disponivel === false">{{ situacao.mensagem }}</mat-hint>
+        } @else {
+          <mat-hint>Seu perfil fica em /&#64;{{ dados.nomeUsuario || 'seu.nome' }}</mat-hint>
+        }
+      </mat-form-field>
+
       <mat-form-field appearance="outline">
         <mat-label>Título profissional</mat-label>
         <input
@@ -232,7 +254,7 @@
           {{ salvando ? 'Salvando...' : 'Salvar perfil' }}
         </button>
         @if (perfil()) {
-          <a mat-button [routerLink]="['/profissionais', perfil()!.id]">Ver perfil público</a>
+          <a mat-button [routerLink]="rotaPerfil(perfil()!.nomeUsuario)">Ver perfil público</a>
         }
       </div>
     </form>
@@ -245,7 +267,7 @@
           <h2 id="titulo-aviso-publicacoes">Publicações e portfólio</h2>
           <p>Fotos de trabalhos, resultados e dicas agora são publicados direto no seu perfil, como numa rede profissional.</p>
         </div>
-        <a mat-flat-button color="primary" [routerLink]="['/profissionais', atual.id]">Ir para meu perfil e publicar</a>
+        <a mat-flat-button color="primary" [routerLink]="rotaPerfil(atual.nomeUsuario)">Ir para meu perfil e publicar</a>
       </section>
     }
   }

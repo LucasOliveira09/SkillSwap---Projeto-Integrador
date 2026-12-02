@@ -303,7 +303,8 @@ public class ConversaService {
                     proposta == null ? null : proposta.getStatus(), acordo == null ? null : acordo.getId(),
                     acordo == null ? null : acordo.getStatus(), true,
                     ultima == null ? null : MensagemConversaDTO.de(ultima),
-                    naoLidas.getOrDefault(conversa.getId(), 0L), conversa.getCriadoEm(), conversa.getUltimaAtividadeEm()));
+                    naoLidas.getOrDefault(conversa.getId(), 0L), conversa.getCriadoEm(), conversa.getUltimaAtividadeEm(),
+                    outro.isPerfilPublico() ? outro.getNomeUsuario() : null));
         }
         return resultado;
     }

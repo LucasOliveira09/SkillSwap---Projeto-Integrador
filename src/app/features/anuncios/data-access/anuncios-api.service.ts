@@ -36,9 +36,10 @@ export class AnunciosApiService {
       );
   }
 
-  listarDoUsuario(usuarioId: number, pagina = 0, tamanho = 6) {
+  /** Ofertas públicas de um perfil, pelo nome de usuário ou UUID. */
+  listarDoUsuario(usuarioId: string, pagina = 0, tamanho = 6) {
     return this.http
-      .get<PaginaAnuncios>(`/api/perfis/${usuarioId}/anuncios`, {
+      .get<PaginaAnuncios>(`/api/perfis/${encodeURIComponent(usuarioId)}/anuncios`, {
         params: { pagina, tamanho },
       })
       .pipe(

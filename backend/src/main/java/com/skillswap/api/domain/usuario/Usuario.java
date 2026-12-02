@@ -16,6 +16,14 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** Identificador público estável (não sequencial). */
+    @Column(name = "uuid_publico", nullable = false, unique = true, length = 36, updatable = false)
+    private String uuid;
+
+    /** Nome de usuário público do perfil (o "@"), único; ver {@link NomesUsuario}. */
+    @Column(name = "nome_usuario", nullable = false, unique = true, length = 30)
+    private String nomeUsuario;
+
     @Column(nullable = false, length = 100)
     private String nome;
 
@@ -65,5 +73,8 @@ public class Usuario {
     @PrePersist
     protected void onCreate() {
         this.criadoEm = LocalDateTime.now();
+        if (this.uuid == null) this.uuid = java.util.UUID.randomUUID().toString();
+        // Reserva: os fluxos de criação definem um nome legível; isto só evita registro sem nome.
+        if (this.nomeUsuario == null) this.nomeUsuario = "usuario." + this.uuid.substring(0, 8);
     }
 }

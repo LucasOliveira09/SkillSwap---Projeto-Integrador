@@ -14,7 +14,7 @@
       <span aria-hidden="true">›</span>
       <a routerLink="/profissionais">Profissionais</a>
       <span aria-hidden="true">›</span>
-      <span aria-current="page">{{ p.nome }}</span>
+      <span aria-current="page">@{{ p.nomeUsuario }}</span>
     </nav>
 
     <header class="cabecalho-perfil" aria-labelledby="titulo-perfil">
@@ -35,6 +35,7 @@
 
         <div class="identidade">
           <h1 id="titulo-perfil">{{ p.nome }}</h1>
+          <p class="nome-usuario">@{{ p.nomeUsuario }}</p>
           @if (p.tituloProfissional) {
             <p class="titulo-profissional">{{ p.tituloProfissional }}</p>
           }
@@ -69,7 +70,7 @@
               }
             }
           } @else {
-            <a mat-stroked-button [routerLink]="['/conta']" [queryParams]="{ retorno: '/profissionais/' + p.id }">Seguir</a>
+            <a mat-stroked-button [routerLink]="['/conta']" [queryParams]="{ retorno: '/@' + p.nomeUsuario }">Seguir</a>
           }
           <button mat-stroked-button class="botao-compartilhar" type="button" aria-label="Compartilhar perfil" (click)="compartilharPerfil()">
             <app-icone nome="compartilhar" /> <span>Compartilhar</span>

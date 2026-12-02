@@ -300,7 +300,7 @@
             </div>
           </div>
           @if (!a.exemplo) {
-            <a mat-button color="primary" [routerLink]="['/profissionais', a.usuarioId]">
+            <a mat-button color="primary" [routerLink]="rotaPerfil(a.usuarioNomeUsuario)">
               Ver perfil e avaliações
             </a>
           }

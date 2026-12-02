@@ -114,8 +114,8 @@ describe('App', () => {
     http.expectOne('/api/moderacao/acesso').flush(false);
     const navegar = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
     fixture.nativeElement.querySelector('header .conta').click();
-    http.expectOne('/api/perfil').flush({ id: 42, perfilPublico: true });
-    expect(navegar).toHaveBeenCalledWith(['/profissionais', 42]);
+    http.expectOne('/api/perfil').flush({ id: 42, nomeUsuario: 'ana.lima', perfilPublico: true });
+    expect(navegar).toHaveBeenCalledWith(['/@ana.lima']);
   });
 
 });

@@ -1,8 +1,9 @@
 import { DOCUMENT } from '@angular/common';
+import { rotaPerfil } from '../../../../shared/rota-perfil';
 import { Component, DestroyRef, ElementRef, Injector, TemplateRef, afterNextRender, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize, forkJoin, interval } from 'rxjs';
+import { finalize, forkJoin, interval, of } from 'rxjs';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { SessaoService } from '../../../conta/data-access/sessao.service';
 import { PerfilApiService } from '../../../perfil/data-access/perfil-api.service';
@@ -22,6 +23,7 @@ import { AnuncioApi } from '../../../anuncios/models/anuncio-api.model';
   styleUrl: './caixa-mensagens.component.scss',
 })
 export class CaixaMensagensComponent {
+  protected readonly rotaPerfil = rotaPerfil;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly perfilApi = inject(PerfilApiService);
@@ -394,7 +396,10 @@ export class CaixaMensagensComponent {
       if (this.geracaoFormularioProposta === geracao) ++this.geracaoFormularioProposta;
       this.conversaPropostaId = null;
     });
-    this.anunciosApi.listarDoUsuario(conversa.outroParticipanteId, 0, 50).pipe(
+    const perfilInterlocutor = conversa.outroParticipanteNomeUsuario;
+    (perfilInterlocutor
+      ? this.anunciosApi.listarDoUsuario(perfilInterlocutor, 0, 50)
+      : of({ itens: [], pagina: 0, tamanho: 50, totalItens: 0, totalPaginas: 0 })).pipe(
       takeUntilDestroyed(this.destroyRef), finalize(() => { if (geracao === this.geracaoFormularioProposta) this.carregandoAnunciosProposta.set(false); }),
     ).subscribe({
       next: pagina => {

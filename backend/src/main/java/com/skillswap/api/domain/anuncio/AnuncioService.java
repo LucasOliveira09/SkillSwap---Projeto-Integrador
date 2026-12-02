@@ -217,7 +217,8 @@ public class AnuncioService {
                 resumo == null ? null : resumo.media(),
                 resumo == null ? 0L : resumo.quantidade(),
                 disponibilidades,
-                a.patrocinadoEm(java.time.LocalDateTime.now())
+                a.patrocinadoEm(java.time.LocalDateTime.now()),
+                a.getUsuario().getNomeUsuario()
         );
     }
 

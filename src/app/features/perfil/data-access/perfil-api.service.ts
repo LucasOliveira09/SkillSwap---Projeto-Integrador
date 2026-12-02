@@ -142,8 +142,13 @@ export class PerfilApiService {
     return this.http.get<PaginaPublicacoesPortfolio>('/api/publicacoes', { params: { pagina, tamanho: 12 } });
   }
 
+  disponibilidadeNomeUsuario(nome: string) {
+    return this.http.get<{ nomeUsuario: string; disponivel: boolean; motivo?: string }>(
+      '/api/perfil/nome-usuario/disponibilidade', { params: { nome } });
+  }
+
   avaliacoes(id: number | string) {
-    return this.http.get<readonly Avaliacao[]>(`/api/usuarios/${encodeURIComponent(id)}/avaliacoes`);
+    return this.http.get<readonly Avaliacao[]>(`/api/perfis/${encodeURIComponent(id)}/avaliacoes`);
   }
 
   enviarFotoPortfolio(arquivo: File) {

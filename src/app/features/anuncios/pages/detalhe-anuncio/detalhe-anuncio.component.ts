@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
+import { rotaPerfil } from '../../../../shared/rota-perfil';
 import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -28,6 +29,7 @@ const estadoInicial: EstadoDetalhe = {
   styleUrl: './detalhe-anuncio.component.scss',
 })
 export class DetalheAnuncioComponent {
+  protected readonly rotaPerfil = rotaPerfil;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly api = inject(AnunciosApiService);

@@ -1,7 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, combineLatest, forkJoin, map, Observable, of, startWith, Subject, switchMap } from 'rxjs';
+import { catchError, combineLatest, forkJoin, map, Observable, of, startWith, Subject, switchMap, tap } from 'rxjs';
+import { PADRAO_NOME_USUARIO, rotaPerfil } from '../../../../shared/rota-perfil';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 import { AnunciosApiService } from '../../../anuncios/data-access/anuncios-api.service';
 import { AnuncioApi } from '../../../anuncios/models/anuncio-api.model';
 import { PerfilApiService } from '../../data-access/perfil-api.service';
@@ -88,12 +91,9 @@ export class PerfilPublicoComponent {
       this.atualizacao.pipe(startWith(undefined)),
     ]).pipe(
       switchMap(([params, query, gatilho]) => {
-        const id = params.get('id');
-        if (!id || !/^\d+$/.test(id)) {
-          return of({ ...estadoInicial, carregando: false, erro: true });
-        }
-        const usuarioId = Number(id);
-        if (!Number.isSafeInteger(usuarioId) || usuarioId <= 0) {
+        const identificador = (params.get('nomeUsuario') ?? params.get('id') ?? '').toLowerCase();
+        const porUuid = UUID.test(identificador);
+        if (!porUuid && !PADRAO_NOME_USUARIO.test(identificador)) {
           return of({ ...estadoInicial, carregando: false, erro: true });
         }
         this.estadoSeguindoAtual.set(null);
@@ -106,16 +106,22 @@ export class PerfilPublicoComponent {
         const paginaOfertas = Number.isSafeInteger(numeroPaginaOfertas) && numeroPaginaOfertas >= 0 && numeroPaginaOfertas <= 1_000_000
           ? numeroPaginaOfertas
           : 0;
-        return this.perfilApi.publico(usuarioId).pipe(
+        return this.perfilApi.publico(identificador).pipe(
+          tap((perfil) => {
+            // Link antigo por UUID: troca a URL pela do nome de usuário, sem nova entrada no histórico.
+            if (!params.get('nomeUsuario') && perfil.nomeUsuario) {
+              void this.router.navigate(rotaPerfil(perfil.nomeUsuario), { replaceUrl: true, queryParamsHandling: 'preserve' });
+            }
+          }),
           switchMap((perfil) =>
             forkJoin({
-              ofertas: this.anunciosApi.listarDoUsuario(perfil.id, paginaOfertas).pipe(catchError(() => of(null))),
-              publicacoes: this.perfilApi.publicacoes(perfil.id, pagina).pipe(catchError(() => of(null))),
-              avaliacoes: this.perfilApi.avaliacoes(perfil.id).pipe(catchError(() => of(null))),
-              experiencias: this.perfilApi.experiencias(perfil.id).pipe(catchError(() => of(null))),
-              certificacoes: this.perfilApi.certificacoes(perfil.id).pipe(catchError(() => of(null))),
+              ofertas: this.anunciosApi.listarDoUsuario(perfil.uuid, paginaOfertas).pipe(catchError(() => of(null))),
+              publicacoes: this.perfilApi.publicacoes(perfil.uuid, pagina).pipe(catchError(() => of(null))),
+              avaliacoes: this.perfilApi.avaliacoes(perfil.uuid).pipe(catchError(() => of(null))),
+              experiencias: this.perfilApi.experiencias(perfil.uuid).pipe(catchError(() => of(null))),
+              certificacoes: this.perfilApi.certificacoes(perfil.uuid).pipe(catchError(() => of(null))),
               seguidores: this.sessao.autenticado()
-                ? this.perfilApi.estadoSeguindo(perfil.id).pipe(catchError(() => of(null)))
+                ? this.perfilApi.estadoSeguindo(perfil.uuid).pipe(catchError(() => of(null)))
                 : of(null),
             }).pipe(
               map(({ ofertas, publicacoes, avaliacoes, experiencias, certificacoes, seguidores }) => ({
@@ -250,8 +256,8 @@ export class PerfilPublicoComponent {
     this.alterandoSeguimento.set(true);
     this.erroSeguimento.set('');
     const requisicao = estado.seguindo
-      ? this.perfilApi.deixarDeSeguir(perfil.id)
-      : this.perfilApi.seguir(perfil.id);
+      ? this.perfilApi.deixarDeSeguir(perfil.uuid)
+      : this.perfilApi.seguir(perfil.uuid);
     requisicao.subscribe({
       next: (novoEstado) => {
         this.estadoSeguindoAtual.set(novoEstado);
@@ -267,7 +273,7 @@ export class PerfilPublicoComponent {
   protected async compartilharPerfil(): Promise<void> {
     const perfil = this.perfil();
     if (!perfil) return;
-    const link = new URL(this.router.serializeUrl(this.router.createUrlTree(['/profissionais', perfil.id])), window.location.origin).href;
+    const link = new URL(this.router.serializeUrl(this.router.createUrlTree(rotaPerfil(perfil.nomeUsuario))), window.location.origin).href;
     this.linkCompartilhamento.set('');
     try {
       if (!navigator.clipboard) throw new Error('Área de transferência indisponível');
@@ -283,7 +289,7 @@ export class PerfilPublicoComponent {
     const perfil = this.perfil();
     if (!perfil || this.abrindoConversa()) return;
     if (!this.sessao.autenticado()) {
-      void this.router.navigate(['/conta'], { queryParams: { retorno: `/profissionais/${perfil.id}` } });
+      void this.router.navigate(['/conta'], { queryParams: { retorno: '/@' + perfil.nomeUsuario } });
       return;
     }
     this.abrindoConversa.set(true);

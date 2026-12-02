@@ -47,8 +47,8 @@
     </ul>
   </div>
   <div class="perfil">
-    @if (!anuncio().exemplo && anuncio().autorId) {
-      <a class="avatar-link" [routerLink]="['/profissionais', anuncio().autorId]"
+    @if (!anuncio().exemplo && anuncio().autorNomeUsuario) {
+      <a class="avatar-link" [routerLink]="rotaPerfil(anuncio().autorNomeUsuario)"
         [attr.aria-label]="'Ver perfil de ' + anuncio().autor">
         @if (anuncio().avatar) {
           <img [src]="anuncio().avatar" alt="" width="36" height="36" loading="lazy" />
@@ -58,8 +58,8 @@
       <span class="avatar" aria-hidden="true"><app-icone nome="usuario" /></span>
     }
     <div class="autor">
-      @if (!anuncio().exemplo && anuncio().autorId) {
-        <a class="autor-link" [routerLink]="['/profissionais', anuncio().autorId]">{{ anuncio().autor }}</a>
+      @if (!anuncio().exemplo && anuncio().autorNomeUsuario) {
+        <a class="autor-link" [routerLink]="rotaPerfil(anuncio().autorNomeUsuario)">{{ anuncio().autor }}</a>
       } @else {
         <strong>{{ anuncio().autor }}</strong>
       }

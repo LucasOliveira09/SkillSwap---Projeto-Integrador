@@ -63,7 +63,11 @@
             <button class="voltar-lista" type="button" (click)="voltarLista()">← Conversas</button>
             <span class="avatar" aria-hidden="true">{{ iniciais(interlocutor(acordo)) }}</span>
             <div class="dados-chat">
-              <a class="nome-interlocutor" [routerLink]="['/profissionais', acordo.outroParticipanteId]">{{ interlocutor(acordo) }}</a>
+              @if (acordo.outroParticipanteNomeUsuario) {
+                <a class="nome-interlocutor" [routerLink]="rotaPerfil(acordo.outroParticipanteNomeUsuario)">{{ interlocutor(acordo) }}</a>
+              } @else {
+                <span class="nome-interlocutor">{{ interlocutor(acordo) }}</span>
+              }
               @if (acordo.anuncioId && acordo.anuncioTitulo) { <a [routerLink]="['/anuncios', acordo.anuncioId]">{{ acordo.anuncioTitulo }}</a> }
               @else { <span>Conversa privada</span> }
             </div>

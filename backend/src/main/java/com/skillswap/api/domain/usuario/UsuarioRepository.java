@@ -35,6 +35,11 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     Optional<Usuario> findByEmail(String email);
     boolean existsByEmail(String email);
 
+    Optional<Usuario> findByNomeUsuarioAndPerfilPublicoTrue(String nomeUsuario);
+    Optional<Usuario> findByUuidAndPerfilPublicoTrue(String uuid);
+    boolean existsByNomeUsuario(String nomeUsuario);
+    boolean existsByNomeUsuarioAndIdNot(String nomeUsuario, Long id);
+
     /** Consulta derivada: listagem administrativa com busca por nome ou e-mail. */
     Page<Usuario> findByNomeContainingIgnoreCaseOrEmailContainingIgnoreCase(String nome, String email, Pageable pageable);
 

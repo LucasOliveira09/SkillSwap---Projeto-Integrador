@@ -23,6 +23,8 @@ export interface AnuncioApi extends Omit<DadosAnuncio, 'categoria'> {
   quantidadeAvaliacoesAnuncio?: number;
   /** Destaque pago vigente na busca. */
   patrocinado?: boolean;
+  /** Nome de usuário do anunciante (link /@nome). */
+  usuarioNomeUsuario?: string | null;
 }
 
 export interface ComentarioAnuncioApi {

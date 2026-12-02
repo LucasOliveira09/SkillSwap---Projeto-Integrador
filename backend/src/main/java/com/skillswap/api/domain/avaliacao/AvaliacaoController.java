@@ -69,6 +69,12 @@ public class AvaliacaoController {
                 acordoId, avaliacaoId, dto, (String) authentication.getPrincipal()));
     }
 
+    @GetMapping("/api/perfis/{identificador}/avaliacoes")
+    public ResponseEntity<List<AvaliacaoResponseDTO>> listarPorPerfil(@PathVariable String identificador) {
+        var id = usuarioService.resolverPerfilPublico(identificador).getId();
+        return ResponseEntity.ok(avaliacaoService.listarPorUsuario(id));
+    }
+
     @GetMapping("/api/usuarios/{usuarioId}/avaliacoes")
     public ResponseEntity<List<AvaliacaoResponseDTO>> listarPorUsuario(@PathVariable Long usuarioId) {
         usuarioService.buscarPerfilPublico(usuarioId);

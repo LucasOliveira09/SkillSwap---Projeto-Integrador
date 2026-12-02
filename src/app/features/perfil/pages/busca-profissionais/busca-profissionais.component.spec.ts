@@ -52,6 +52,8 @@ describe('BuscaProfissionaisComponent', () => {
       itens: [
         {
           id: 12,
+          uuid: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+          nomeUsuario: 'ana.lima',
           nome: 'Ana Profissional',
           tituloProfissional: 'Eletricista residencial',
           bio: 'Atendo residências.',
@@ -82,8 +84,8 @@ describe('BuscaProfissionaisComponent', () => {
     expect(reputacao?.hasAttribute('aria-label')).toBeFalse();
     expect(reputacao?.textContent).toContain('7');
     expect(texto).not.toContain('@');
-    expect(harness.routeNativeElement?.querySelector('a[href="/profissionais/12"]')).not.toBeNull();
-    expect(harness.routeNativeElement?.querySelector('.foto-link[href="/profissionais/12"]')?.getAttribute('aria-label'))
+    expect(harness.routeNativeElement?.querySelector('a[href="/@ana.lima"]')).not.toBeNull();
+    expect(harness.routeNativeElement?.querySelector('.foto-link[href="/@ana.lima"]')?.getAttribute('aria-label'))
       .toBe('Ver perfil de Ana Profissional');
   });
 

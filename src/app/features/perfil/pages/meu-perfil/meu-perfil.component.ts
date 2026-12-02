@@ -1,4 +1,6 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { PADRAO_NOME_USUARIO, rotaPerfil } from '../../../../shared/rota-perfil';
+import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { concatMap, finalize, from, of, switchMap, tap, toArray } from 'rxjs';
 import { NgForm } from '@angular/forms';
@@ -9,6 +11,7 @@ import { PerfilApiService } from '../../data-access/perfil-api.service';
 
 const formularioVazio: AtualizacaoPerfil = {
   nome: '',
+  nomeUsuario: '',
   tituloProfissional: '',
   bio: '',
   cidade: '',
@@ -27,12 +30,15 @@ const formularioVazio: AtualizacaoPerfil = {
   styleUrl: './meu-perfil.component.scss',
 })
 export class MeuPerfilComponent {
+  protected readonly rotaPerfil = rotaPerfil;
   private readonly api = inject(PerfilApiService);
   private readonly sessao = inject(SessaoService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly perfil = signal<PerfilProfissional | null>(null);
+  protected readonly situacaoNomeUsuario = signal<{ disponivel: boolean | null; mensagem: string } | null>(null);
+  private temporizadorNomeUsuario?: ReturnType<typeof setTimeout>;
   protected readonly usoArmazenamento = signal<UsoArmazenamento | null>(null);
   protected erroArmazenamento = '';
   protected readonly previaFoto = signal<string | null>(null);
@@ -89,6 +95,7 @@ export class MeuPerfilComponent {
     this.sucesso = '';
     const dados = {
       nome: this.dados.nome.trim(),
+      nomeUsuario: (this.dados.nomeUsuario ?? '').trim().replace(/^@/, '').toLowerCase(),
       tituloProfissional: this.dados.tituloProfissional.trim(),
       bio: this.dados.bio.trim(),
       cidade: this.dados.cidade.trim(),
@@ -113,8 +120,38 @@ export class MeuPerfilComponent {
             ? 'Perfil salvo e visível publicamente.'
             : 'Perfil salvo e pausado nas páginas públicas.';
         },
-        error: () => (this.erro = 'Não foi possível salvar. Seus dados continuam neste formulário.'),
+        error: (erro: unknown) => (this.erro = erro instanceof HttpErrorResponse && erro.error?.mensagem
+          ? erro.error.mensagem
+          : 'Não foi possível salvar. Seus dados continuam neste formulário.'),
       });
+  }
+
+  /** Verifica o nome de usuário com atraso curto, para não consultar a cada tecla. */
+  protected digitarNomeUsuario(valor: string): void {
+    const nome = valor.trim().replace(/^@/, '').toLowerCase();
+    this.dados.nomeUsuario = nome;
+    clearTimeout(this.temporizadorNomeUsuario);
+    if (!nome || nome === this.perfil()?.nomeUsuario) {
+      this.situacaoNomeUsuario.set(null);
+      return;
+    }
+    if (!PADRAO_NOME_USUARIO.test(nome)) {
+      this.situacaoNomeUsuario.set({ disponivel: false,
+        mensagem: 'Use 3 a 30 caracteres: letras minúsculas, números, ponto ou sublinhado (com pelo menos uma letra).' });
+      return;
+    }
+    this.situacaoNomeUsuario.set({ disponivel: null, mensagem: 'Verificando...' });
+    this.temporizadorNomeUsuario = setTimeout(() => {
+      this.api.disponibilidadeNomeUsuario(nome).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (r) => {
+          if (this.dados.nomeUsuario !== nome) return;
+          this.situacaoNomeUsuario.set(r.disponivel
+            ? { disponivel: true, mensagem: '@' + nome + ' está disponível.' }
+            : { disponivel: false, mensagem: r.motivo ?? 'Este nome não pode ser usado.' });
+        },
+        error: () => this.situacaoNomeUsuario.set(null),
+      });
+    }, 400);
   }
 
   protected selecionarFoto(evento: Event): void {
@@ -293,6 +330,7 @@ export class MeuPerfilComponent {
     this.perfil.set(perfil);
     this.dados = {
       nome: perfil.nome,
+      nomeUsuario: perfil.nomeUsuario,
       tituloProfissional: perfil.tituloProfissional ?? '',
       bio: perfil.bio ?? '',
       cidade: perfil.cidade ?? '',

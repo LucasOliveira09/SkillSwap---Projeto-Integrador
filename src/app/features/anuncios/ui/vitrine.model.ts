@@ -15,6 +15,8 @@ export interface CartaoAnuncio {
   cidade: string;
   exemplo: boolean;
   autorId?: number;
+  /** Nome de usuário do autor, para o link /@nome. */
+  autorNomeUsuario?: string | null;
   /** Destaque pago vigente: aparece primeiro na busca, com selo "Patrocinado". */
   patrocinado?: boolean;
 }

@@ -1,4 +1,5 @@
 import { Component, computed, input, signal } from '@angular/core';
+import { rotaPerfil } from '../../../../shared/rota-perfil';
 import { CartaoAnuncio } from '../vitrine.model';
 
 @Component({
@@ -8,6 +9,7 @@ import { CartaoAnuncio } from '../vitrine.model';
   styleUrl: './anuncio-card.component.scss',
 })
 export class AnuncioCardComponent {
+  protected readonly rotaPerfil = rotaPerfil;
   readonly anuncio = input.required<CartaoAnuncio>();
   private readonly imagemQueFalhou = signal<string | null>(null);
   protected readonly imagemDisponivel = computed(() => {

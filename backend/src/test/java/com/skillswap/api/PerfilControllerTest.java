@@ -101,7 +101,7 @@ class PerfilControllerTest {
 
     @Test
     void perfilPublicoNaoExpoeEmailNemCredenciais() throws Exception {
-        mvc.perform(get("/api/perfis/{id}", usuarioId))
+        mvc.perform(get("/api/perfis/{id}", perfil(usuarioId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(usuarioId))
                 .andExpect(jsonPath("$.nome").value("Ana Profissional"))
@@ -125,7 +125,7 @@ class PerfilControllerTest {
         long id = tools.jackson.databind.json.JsonMapper.builder().build().readTree(criado.getResponse().getContentAsString())
                 .get("id").asLong();
 
-        mvc.perform(get("/api/perfis/{id}/experiencias", usuarioId))
+        mvc.perform(get("/api/perfis/{id}/experiencias", perfil(usuarioId)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].descricao").value("Projetos digitais"));
         mvc.perform(get("/api/experiencias").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(id));
@@ -140,7 +140,7 @@ class PerfilControllerTest {
                         .header("Authorization", "Bearer " + token).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"perfilPublico\":false}"))
                 .andExpect(status().isOk());
-        mvc.perform(get("/api/perfis/{id}/experiencias", usuarioId)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/perfis/{id}/experiencias", perfil(usuarioId))).andExpect(status().isNotFound());
         mvc.perform(get("/api/experiencias").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(id));
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/experiencias/{id}", id)
@@ -160,7 +160,7 @@ class PerfilControllerTest {
                 .andReturn();
         long id = tools.jackson.databind.json.JsonMapper.builder().build().readTree(criado.getResponse().getContentAsString())
                 .get("id").asLong();
-        mvc.perform(get("/api/perfis/{id}/certificacoes", usuarioId))
+        mvc.perform(get("/api/perfis/{id}/certificacoes", perfil(usuarioId)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].nome").value("Angular avançado"))
                 .andExpect(jsonPath("$[0].email").doesNotExist()).andExpect(jsonPath("$[0].verificada").doesNotExist());
         mvc.perform(post("/api/certificacoes").header("Authorization", "Bearer " + token)
@@ -178,7 +178,7 @@ class PerfilControllerTest {
 
     @Test
     void perfilPublicoExpoeDisponibilidadeEMetricasReais() throws Exception {
-        mvc.perform(get("/api/perfis/{id}", usuarioId))
+        mvc.perform(get("/api/perfis/{id}", perfil(usuarioId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.disponivelTrabalhos").value(false))
                 .andExpect(jsonPath("$.totalSeguidores").value(0))
@@ -191,7 +191,7 @@ class PerfilControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.disponivelTrabalhos").value(true));
 
-        mvc.perform(get("/api/perfis/{id}", usuarioId))
+        mvc.perform(get("/api/perfis/{id}", perfil(usuarioId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.disponivelTrabalhos").value(true));
     }
@@ -200,7 +200,7 @@ class PerfilControllerTest {
     void seguirDeixarDeSeguirEConsultarEstadoSaoPersistidosEAutorizados() throws Exception {
         var seguidor = usuarios.register(new RegisterDTO("Cliente", "cliente-seguidor@skillswap.invalid", "senha-teste-123"));
         String tokenSeguidor = jwt.generateToken(seguidor.getEmail());
-        var url = "/api/perfis/" + usuarioId + "/seguidores/me";
+        var url = "/api/perfis/" + perfil(usuarioId) + "/seguidores/me";
 
         mvc.perform(get(url).header("Authorization", "Bearer " + tokenSeguidor))
                 .andExpect(status().isOk())
@@ -217,7 +217,7 @@ class PerfilControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalSeguidores").value(1));
 
-        mvc.perform(get("/api/perfis/{id}", usuarioId))
+        mvc.perform(get("/api/perfis/{id}", perfil(usuarioId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalSeguidores").value(1));
         mvc.perform(get(url).header("Authorization", "Bearer " + tokenSeguidor))
@@ -229,12 +229,12 @@ class PerfilControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.seguindo").value(false))
                 .andExpect(jsonPath("$.totalSeguidores").value(0));
-        mvc.perform(get("/api/perfis/{id}", usuarioId))
+        mvc.perform(get("/api/perfis/{id}", perfil(usuarioId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalSeguidores").value(0));
 
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(
-                        "/api/perfis/" + seguidor.getId() + "/seguidores/me")
+                        "/api/perfis/" + perfil(seguidor.getId()) + "/seguidores/me")
                         .header("Authorization", "Bearer " + tokenSeguidor))
                 .andExpect(status().isBadRequest());
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(url))
@@ -260,7 +260,7 @@ class PerfilControllerTest {
                 .readTree(criada.getResponse().getContentAsString()).get("id").asLong();
         String url = "/api/publicacoes/" + publicacaoId + "/curtida";
 
-        mvc.perform(get("/api/perfis/{id}/publicacoes", usuarioId))
+        mvc.perform(get("/api/perfis/{id}/publicacoes", perfil(usuarioId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.itens[0].totalCurtidas").value(0))
                 .andExpect(jsonPath("$.itens[0].curtidaPeloUsuario").value(false));
@@ -274,9 +274,9 @@ class PerfilControllerTest {
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(url)
                         .header("Authorization", "Bearer " + tokenCliente))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalCurtidas").value(1));
-        mvc.perform(get("/api/perfis/{id}/publicacoes", usuarioId).header("Authorization", "Bearer " + tokenCliente))
+        mvc.perform(get("/api/perfis/{id}/publicacoes", perfil(usuarioId)).header("Authorization", "Bearer " + tokenCliente))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.itens[0].curtidaPeloUsuario").value(true));
-        mvc.perform(get("/api/perfis/{id}/publicacoes", usuarioId).header("Authorization", "Bearer " + token))
+        mvc.perform(get("/api/perfis/{id}/publicacoes", perfil(usuarioId)).header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.itens[0].curtidaPeloUsuario").value(false));
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete(url)
                         .header("Authorization", "Bearer " + tokenCliente))
@@ -418,7 +418,7 @@ class PerfilControllerTest {
                 .andExpect(jsonPath("$.tituloProfissional").value("Instrutora de violão"))
                 .andExpect(jsonPath("$.email").doesNotExist());
 
-        mvc.perform(get("/api/perfis/{id}", usuarioId))
+        mvc.perform(get("/api/perfis/{id}", perfil(usuarioId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tituloProfissional").value("Instrutora de violão"))
                 .andExpect(jsonPath("$.email").doesNotExist());
@@ -475,10 +475,10 @@ class PerfilControllerTest {
 
         mvc.perform(get("/api/perfil").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.perfilPublico").value(false));
-        mvc.perform(get("/api/perfis/{id}", usuarioId)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/perfis/{id}", perfil(usuarioId))).andExpect(status().isNotFound());
         mvc.perform(get("/api/usuarios/{id}", usuarioId)).andExpect(status().isNotFound());
-        mvc.perform(get("/api/perfis/{id}/anuncios", usuarioId)).andExpect(status().isNotFound());
-        mvc.perform(get("/api/perfis/{id}/publicacoes", usuarioId)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/perfis/{id}/anuncios", perfil(usuarioId))).andExpect(status().isNotFound());
+        mvc.perform(get("/api/perfis/{id}/publicacoes", perfil(usuarioId))).andExpect(status().isNotFound());
         mvc.perform(get("/api/usuarios/{id}/avaliacoes", usuarioId)).andExpect(status().isNotFound());
         mvc.perform(get("/api/publicacoes/{id}", publicacaoId)).andExpect(status().isNotFound());
         mvc.perform(get("/api/anuncios/{id}", anuncioId)).andExpect(status().isNotFound());
@@ -497,7 +497,7 @@ class PerfilControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"perfilPublico\":true}"))
                 .andExpect(status().isOk());
-        mvc.perform(get("/api/perfis/{id}", usuarioId)).andExpect(status().isOk());
+        mvc.perform(get("/api/perfis/{id}", perfil(usuarioId))).andExpect(status().isOk());
         mvc.perform(get("/api/publicacoes/{id}", publicacaoId)).andExpect(status().isOk());
         mvc.perform(get(capaUrl)).andExpect(status().isOk());
     }
@@ -517,7 +517,7 @@ class PerfilControllerTest {
                 .andExpect(jsonPath("$.instagramUrl").value("https://www.instagram.com/ana.profissional/"))
                 .andExpect(jsonPath("$.siteUrl").value("https://ana-profissional.com.br"));
 
-        mvc.perform(get("/api/perfis/{id}", usuarioId))
+        mvc.perform(get("/api/perfis/{id}", perfil(usuarioId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.linkedinUrl").value("https://www.linkedin.com/in/ana-lima"))
                 .andExpect(jsonPath("$.instagramUrl").value("https://www.instagram.com/ana.profissional/"))
@@ -572,7 +572,7 @@ class PerfilControllerTest {
                                 """))
                 .andExpect(status().isCreated());
 
-        mvc.perform(get("/api/perfis/{id}/anuncios", usuarioId))
+        mvc.perform(get("/api/perfis/{id}/anuncios", perfil(usuarioId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalItens").value(1))
                 .andExpect(jsonPath("$.itens[0].titulo").value("Aulas de violão"))
@@ -802,7 +802,7 @@ class PerfilControllerTest {
         long publicacaoId = tools.jackson.databind.json.JsonMapper.builder().build()
                 .readTree(publicacao.getResponse().getContentAsString()).get("id").asLong();
 
-        mvc.perform(get("/api/perfis/{id}/publicacoes", usuarioId))
+        mvc.perform(get("/api/perfis/{id}/publicacoes", perfil(usuarioId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalItens").value(1))
                 .andExpect(jsonPath("$.itens[0].fotos[0]").value(fotoUrl))
@@ -917,4 +917,13 @@ class PerfilControllerTest {
         mvc.perform(get(capaUrl)).andExpect(status().isNotFound());
         mvc.perform(get(capaUrl).header("Authorization", "Bearer " + token)).andExpect(status().isOk());
     }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.skillswap.api.domain.usuario.UsuarioRepository repositorioUsuariosPerfil;
+
+    /** UUID público do perfil (as rotas /api/perfis não aceitam mais o id sequencial). */
+    private String perfil(Long id) {
+        return repositorioUsuariosPerfil.findById(id).orElseThrow().getUuid();
+    }
+
 }

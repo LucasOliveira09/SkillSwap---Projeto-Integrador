@@ -23,7 +23,9 @@ public record ProfissionalBuscaDTO(
         boolean disponivelTrabalhos,
         long totalSeguidores,
         long trabalhosConcluidos,
-        List<ResumoOfertaProfissionalDTO> resumoOfertas
+        List<ResumoOfertaProfissionalDTO> resumoOfertas,
+        String uuid,
+        String nomeUsuario
 ) {
     public static ProfissionalBuscaDTO de(PerfilDTO perfil, List<ResumoOfertaProfissionalDTO> ofertas) {
         return new ProfissionalBuscaDTO(
@@ -31,6 +33,6 @@ public record ProfissionalBuscaDTO(
                 perfil.fotoUrl(), perfil.capaUrl(), perfil.linkedinUrl(), perfil.instagramUrl(), perfil.siteUrl(),
                 perfil.perfilPublico(), perfil.especialidades(), perfil.criadoEm(), perfil.mediaNotas(),
                 perfil.quantidadeAvaliacoes(), perfil.disponivelTrabalhos(), perfil.totalSeguidores(),
-                perfil.trabalhosConcluidos(), List.copyOf(ofertas));
+                perfil.trabalhosConcluidos(), List.copyOf(ofertas), perfil.uuid(), perfil.nomeUsuario());
     }
 }

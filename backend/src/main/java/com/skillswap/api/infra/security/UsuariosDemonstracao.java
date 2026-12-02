@@ -52,7 +52,8 @@ public class UsuariosDemonstracao implements CommandLineRunner {
 
     private void garantir(String nome, String email, String senha, String titulo) {
         var usuario = usuarios.findByEmail(email).orElseGet(() -> Usuario.builder()
-                .nome(nome).email(email).build());
+                .nome(nome).email(email)
+                .nomeUsuario(com.skillswap.api.domain.usuario.NomesUsuario.gerarUnico(usuarios, nome, email)).build());
         usuario.setSenha(senhas.encode(senha));
         if (usuario.getTituloProfissional() == null) usuario.setTituloProfissional(titulo);
         if (usuario.getCidade() == null) usuario.setCidade("Florianópolis");

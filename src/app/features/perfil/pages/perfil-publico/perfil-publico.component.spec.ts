@@ -17,25 +17,25 @@ describe('PerfilPublicoComponent', () => {
   afterEach(() => http.verify());
 
   function flushHistorico(experiencias: readonly unknown[] = [], certificacoes: readonly unknown[] = []): void {
-    http.expectOne('/api/perfis/12/experiencias').flush(experiencias);
-    http.expectOne('/api/perfis/12/certificacoes').flush(certificacoes);
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/experiencias').flush(experiencias);
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/certificacoes').flush(certificacoes);
   }
 
   it('persiste seguir e deixar de seguir com a contagem devolvida pela API', async () => {
     TestBed.inject(SessaoService).entrar('cliente@teste.invalid', 'senha').subscribe();
     http.expectOne('/api/sessoes').flush({ token: 'token-de-teste' });
-    const harness = await RouterTestingHarness.create('/profissionais/12');
-    http.expectOne('/api/perfis/12').flush({
-      id: 12, nome: 'Ana Profissional', tituloProfissional: null, bio: null, cidade: null,
+    const harness = await RouterTestingHarness.create('/@ana.profissional');
+    http.expectOne('/api/perfis/ana.profissional').flush({
+      id: 12, uuid: '7c9e6679-7425-40de-944b-e07fc1f90ae7', nomeUsuario: 'ana.profissional', nome: 'Ana Profissional', tituloProfissional: null, bio: null, cidade: null,
       fotoUrl: null, capaUrl: null, especialidades: 'Elétrica', criadoEm: '2026-10-01T10:00:00',
       mediaNotas: null, quantidadeAvaliacoes: 0, disponivelTrabalhos: true, totalSeguidores: 0, trabalhosConcluidos: 0,
     });
-    http.expectOne('/api/perfis/12/seguidores/me').flush({ seguindo: false, proprioPerfil: false, totalSeguidores: 0 });
-    http.expectOne((request) => request.url === '/api/perfis/12/anuncios')
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/seguidores/me').flush({ seguindo: false, proprioPerfil: false, totalSeguidores: 0 });
+    http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/anuncios')
       .flush({ itens: [], pagina: 0, tamanho: 6, totalItens: 0, totalPaginas: 0 });
-    http.expectOne((request) => request.url === '/api/perfis/12/publicacoes')
+    http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/publicacoes')
       .flush({ itens: [], pagina: 0, tamanho: 12, totalItens: 0, totalPaginas: 0 });
-    http.expectOne('/api/usuarios/12/avaliacoes').flush([]);
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/avaliacoes').flush([]);
     flushHistorico();
     harness.detectChanges();
 
@@ -43,7 +43,7 @@ describe('PerfilPublicoComponent', () => {
     const seguir = harness.routeNativeElement?.querySelector<HTMLButtonElement>('.botao-seguir');
     expect(seguir?.textContent).toContain('Seguir');
     seguir?.click();
-    const gravar = http.expectOne('/api/perfis/12/seguidores/me');
+    const gravar = http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/seguidores/me');
     expect(gravar.request.method).toBe('PUT');
     gravar.flush({ seguindo: true, proprioPerfil: false, totalSeguidores: 1 });
     harness.detectChanges();
@@ -51,7 +51,7 @@ describe('PerfilPublicoComponent', () => {
     expect(harness.routeNativeElement?.querySelector('.botao-seguir')?.textContent).toContain('Deixar de seguir');
 
     harness.routeNativeElement!.querySelector<HTMLButtonElement>('.botao-seguir')!.click();
-    const remover = http.expectOne('/api/perfis/12/seguidores/me');
+    const remover = http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/seguidores/me');
     expect(remover.request.method).toBe('DELETE');
     remover.flush({ seguindo: false, proprioPerfil: false, totalSeguidores: 0 });
     harness.detectChanges();
@@ -61,20 +61,20 @@ describe('PerfilPublicoComponent', () => {
   it('publica pelo próprio perfil numa janela no estilo rede profissional e recarrega o feed', async () => {
     TestBed.inject(SessaoService).entrar('profissional@teste.invalid', 'senha').subscribe();
     http.expectOne('/api/sessoes').flush({ token: 'token-de-teste' });
-    const harness = await RouterTestingHarness.create('/profissionais/12');
+    const harness = await RouterTestingHarness.create('/@ana.profissional');
     const perfil = {
-      id: 12, nome: 'Ana Profissional', tituloProfissional: null, bio: null, cidade: 'Florianópolis',
+      id: 12, uuid: '7c9e6679-7425-40de-944b-e07fc1f90ae7', nomeUsuario: 'ana.profissional', nome: 'Ana Profissional', tituloProfissional: null, bio: null, cidade: 'Florianópolis',
       fotoUrl: null, capaUrl: null, especialidades: null, criadoEm: '2026-10-01T10:00:00',
       mediaNotas: null, quantidadeAvaliacoes: 0, disponivelTrabalhos: false, totalSeguidores: 0, trabalhosConcluidos: 0,
     };
     const carregar = (publicacoes: unknown[]) => {
-      http.expectOne('/api/perfis/12').flush(perfil);
-      http.expectOne('/api/perfis/12/seguidores/me').flush({ seguindo: false, proprioPerfil: true, totalSeguidores: 0 });
-      http.expectOne((request) => request.url === '/api/perfis/12/anuncios')
+      http.expectOne('/api/perfis/ana.profissional').flush(perfil);
+      http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/seguidores/me').flush({ seguindo: false, proprioPerfil: true, totalSeguidores: 0 });
+      http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/anuncios')
         .flush({ itens: [], pagina: 0, tamanho: 6, totalItens: 0, totalPaginas: 0 });
-      http.expectOne((request) => request.url === '/api/perfis/12/publicacoes')
+      http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/publicacoes')
         .flush({ itens: publicacoes, pagina: 0, tamanho: 12, totalItens: publicacoes.length, totalPaginas: 1 });
-      http.expectOne('/api/usuarios/12/avaliacoes').flush([]);
+      http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/avaliacoes').flush([]);
       flushHistorico();
     };
     carregar([]);
@@ -125,18 +125,18 @@ describe('PerfilPublicoComponent', () => {
   it('não oferece iniciar conversa quando o perfil público é do próprio usuário', async () => {
     TestBed.inject(SessaoService).entrar('profissional@teste.invalid', 'senha').subscribe();
     http.expectOne('/api/sessoes').flush({ token: 'token-de-teste' });
-    const harness = await RouterTestingHarness.create('/profissionais/12');
-    http.expectOne('/api/perfis/12').flush({
-      id: 12, nome: 'Ana Profissional', tituloProfissional: null, bio: null, cidade: null,
+    const harness = await RouterTestingHarness.create('/@ana.profissional');
+    http.expectOne('/api/perfis/ana.profissional').flush({
+      id: 12, uuid: '7c9e6679-7425-40de-944b-e07fc1f90ae7', nomeUsuario: 'ana.profissional', nome: 'Ana Profissional', tituloProfissional: null, bio: null, cidade: null,
       fotoUrl: null, capaUrl: null, especialidades: 'Elétrica', criadoEm: '2026-10-01T10:00:00',
       mediaNotas: null, quantidadeAvaliacoes: 0, disponivelTrabalhos: false, totalSeguidores: 0, trabalhosConcluidos: 0,
     });
-    http.expectOne('/api/perfis/12/seguidores/me').flush({ seguindo: false, proprioPerfil: true, totalSeguidores: 0 });
-    http.expectOne((request) => request.url === '/api/perfis/12/anuncios')
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/seguidores/me').flush({ seguindo: false, proprioPerfil: true, totalSeguidores: 0 });
+    http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/anuncios')
       .flush({ itens: [], pagina: 0, tamanho: 6, totalItens: 0, totalPaginas: 0 });
-    http.expectOne((request) => request.url === '/api/perfis/12/publicacoes')
+    http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/publicacoes')
       .flush({ itens: [], pagina: 0, tamanho: 12, totalItens: 0, totalPaginas: 0 });
-    http.expectOne('/api/usuarios/12/avaliacoes').flush([]);
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/avaliacoes').flush([]);
     flushHistorico();
     harness.detectChanges();
 
@@ -151,9 +151,9 @@ describe('PerfilPublicoComponent', () => {
     compartilhar.click();
     await harness.fixture.whenStable();
     harness.detectChanges();
-    expect(copiar).toHaveBeenCalledWith(`${window.location.origin}/profissionais/12`);
+    expect(copiar).toHaveBeenCalledWith(`${window.location.origin}/@ana.profissional`);
     expect(harness.routeNativeElement?.querySelector<HTMLInputElement>('#link-perfil')?.value)
-      .toBe(`${window.location.origin}/profissionais/12`);
+      .toBe(`${window.location.origin}/@ana.profissional`);
 
     copiar.and.resolveTo();
     compartilhar.click();
@@ -166,22 +166,22 @@ describe('PerfilPublicoComponent', () => {
   it('atualiza a curtida do portfólio somente após a confirmação da API', async () => {
     TestBed.inject(SessaoService).entrar('cliente@teste.invalid', 'senha').subscribe();
     http.expectOne('/api/sessoes').flush({ token: 'token-de-teste' });
-    const harness = await RouterTestingHarness.create('/profissionais/12');
-    http.expectOne('/api/perfis/12').flush({
-      id: 12, nome: 'Ana Profissional', tituloProfissional: null, bio: null, cidade: null,
+    const harness = await RouterTestingHarness.create('/@ana.profissional');
+    http.expectOne('/api/perfis/ana.profissional').flush({
+      id: 12, uuid: '7c9e6679-7425-40de-944b-e07fc1f90ae7', nomeUsuario: 'ana.profissional', nome: 'Ana Profissional', tituloProfissional: null, bio: null, cidade: null,
       fotoUrl: null, capaUrl: null, especialidades: 'Elétrica', criadoEm: '2026-10-01T10:00:00',
       mediaNotas: null, quantidadeAvaliacoes: 0, disponivelTrabalhos: false, totalSeguidores: 0, trabalhosConcluidos: 0,
     });
-    http.expectOne('/api/perfis/12/seguidores/me').flush({ seguindo: false, proprioPerfil: false, totalSeguidores: 0 });
-    http.expectOne((request) => request.url === '/api/perfis/12/anuncios')
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/seguidores/me').flush({ seguindo: false, proprioPerfil: false, totalSeguidores: 0 });
+    http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/anuncios')
       .flush({ itens: [], pagina: 0, tamanho: 6, totalItens: 0, totalPaginas: 0 });
-    http.expectOne((request) => request.url === '/api/perfis/12/publicacoes').flush({
+    http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/publicacoes').flush({
       itens: [{ id: 4, profissionalId: 12, profissionalNome: 'Ana Profissional', anuncioId: null,
         anuncioTitulo: null, legenda: 'Um trabalho', fotos: ['/api/uploads/4.png'], criadoEm: '2026-10-02T10:00:00',
         totalCurtidas: 2, curtidaPeloUsuario: false }],
       pagina: 0, tamanho: 12, totalItens: 1, totalPaginas: 1,
     });
-    http.expectOne('/api/usuarios/12/avaliacoes').flush([]);
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/avaliacoes').flush([]);
     flushHistorico();
     harness.detectChanges();
 
@@ -205,11 +205,13 @@ describe('PerfilPublicoComponent', () => {
   });
 
   it('mostra dados públicos, reputação com amostra e ofertas ativas', async () => {
-    const harness = await RouterTestingHarness.create('/profissionais/12');
+    const harness = await RouterTestingHarness.create('/@ana.profissional');
     expect(harness.routeNativeElement?.textContent).toContain('Carregando perfil profissional');
 
-    http.expectOne('/api/perfis/12').flush({
+    http.expectOne('/api/perfis/ana.profissional').flush({
       id: 12,
+      uuid: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+      nomeUsuario: 'ana.profissional',
       nome: 'Ana Profissional',
       tituloProfissional: 'Eletricista residencial',
       bio: 'Atendo residências em Florianópolis.',
@@ -224,7 +226,7 @@ describe('PerfilPublicoComponent', () => {
       mediaNotas: 4.8,
       quantidadeAvaliacoes: 5,
     });
-    const ofertas = http.expectOne((request) => request.url === '/api/perfis/12/anuncios');
+    const ofertas = http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/anuncios');
     expect(ofertas.request.params.get('pagina')).toBe('0');
     expect(ofertas.request.params.get('tamanho')).toBe('6');
     ofertas.flush({
@@ -256,7 +258,7 @@ describe('PerfilPublicoComponent', () => {
       totalItens: 1,
       totalPaginas: 1,
     });
-    const publicacoes = http.expectOne((request) => request.url === '/api/perfis/12/publicacoes');
+    const publicacoes = http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/publicacoes');
     expect(publicacoes.request.params.get('tamanho')).toBe('12');
     publicacoes.flush({
       itens: [{
@@ -275,7 +277,7 @@ describe('PerfilPublicoComponent', () => {
       totalItens: 1,
       totalPaginas: 1,
     });
-    http.expectOne('/api/usuarios/12/avaliacoes').flush([{
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/avaliacoes').flush([{
       id: 9,
       acordoId: 2,
       avaliadorId: 18,
@@ -338,11 +340,11 @@ describe('PerfilPublicoComponent', () => {
       '[aria-label="Navegação do perfil profissional"]',
     );
     expect(navegacao).not.toBeNull();
-    expect(navegacao?.querySelector('a[href="/profissionais/12#secao-sobre"]')).not.toBeNull();
-    expect(navegacao?.querySelector('a[href="/profissionais/12#secao-trajetoria"]')).not.toBeNull();
-    expect(navegacao?.querySelector('a[href="/profissionais/12#secao-portfolio"]')).not.toBeNull();
-    expect(navegacao?.querySelector('a[href="/profissionais/12#secao-servicos"]')).not.toBeNull();
-    expect(navegacao?.querySelector('a[href="/profissionais/12#secao-avaliacoes"]')).not.toBeNull();
+    expect(navegacao?.querySelector('a[href="/@ana.profissional#secao-sobre"]')).not.toBeNull();
+    expect(navegacao?.querySelector('a[href="/@ana.profissional#secao-trajetoria"]')).not.toBeNull();
+    expect(navegacao?.querySelector('a[href="/@ana.profissional#secao-portfolio"]')).not.toBeNull();
+    expect(navegacao?.querySelector('a[href="/@ana.profissional#secao-servicos"]')).not.toBeNull();
+    expect(navegacao?.querySelector('a[href="/@ana.profissional#secao-avaliacoes"]')).not.toBeNull();
     expect(harness.routeNativeElement?.querySelector('#secao-sobre')).not.toBeNull();
     expect(harness.routeNativeElement?.querySelector('#secao-portfolio')).not.toBeNull();
     expect(harness.routeNativeElement?.querySelector('#secao-servicos')).not.toBeNull();
@@ -350,27 +352,46 @@ describe('PerfilPublicoComponent', () => {
   });
 
   it('trata perfil ausente sem inventar dados', async () => {
-    const harness = await RouterTestingHarness.create('/profissionais/999');
-    http.expectOne('/api/perfis/999').flush({}, { status: 404, statusText: 'Not Found' });
+    const harness = await RouterTestingHarness.create('/@nao.existe');
+    http.expectOne('/api/perfis/nao.existe').flush({}, { status: 404, statusText: 'Not Found' });
     harness.detectChanges();
     expect(harness.routeNativeElement?.textContent).toContain('Perfil não encontrado');
   });
 
+  it('não abre perfil pelo id sequencial e troca link antigo por UUID pelo nome de usuário', async () => {
+    const harness = await RouterTestingHarness.create('/profissionais/999');
+    http.expectNone((request) => request.url.startsWith('/api/perfis'));
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('Perfil não encontrado');
+
+    await harness.navigateByUrl('/profissionais/7c9e6679-7425-40de-944b-e07fc1f90ae7');
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7').flush({
+      id: 12, uuid: '7c9e6679-7425-40de-944b-e07fc1f90ae7', nomeUsuario: 'ana.profissional', nome: 'Ana Profissional',
+      tituloProfissional: null, bio: null, cidade: null, fotoUrl: null, capaUrl: null, especialidades: null,
+      criadoEm: '2026-10-01T10:00:00', mediaNotas: null, quantidadeAvaliacoes: 0, disponivelTrabalhos: false,
+      totalSeguidores: 0, trabalhosConcluidos: 0,
+    });
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/@ana.profissional');
+    http.match(() => true).filter((pendente) => !pendente.cancelled)
+      .forEach((pendente) => pendente.flush(null, { status: 404, statusText: 'Not Found' }));
+  });
+
   it('mantém o perfil público disponível quando as ofertas falham e permite tentar novamente', async () => {
-    const harness = await RouterTestingHarness.create('/profissionais/12');
-    http.expectOne('/api/perfis/12').flush({
-      id: 12, nome: 'Ana Profissional', tituloProfissional: 'Eletricista', bio: null, cidade: 'Florianópolis',
+    const harness = await RouterTestingHarness.create('/@ana.profissional');
+    http.expectOne('/api/perfis/ana.profissional').flush({
+      id: 12, uuid: '7c9e6679-7425-40de-944b-e07fc1f90ae7', nomeUsuario: 'ana.profissional', nome: 'Ana Profissional', tituloProfissional: 'Eletricista', bio: null, cidade: 'Florianópolis',
       fotoUrl: null, capaUrl: null, especialidades: 'Elétrica', criadoEm: '2026-10-01T10:00:00',
       mediaNotas: null, quantidadeAvaliacoes: 0,
     });
-    http.expectOne((request) => request.url === '/api/perfis/12/anuncios')
+    http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/anuncios')
       .flush({}, { status: 503, statusText: 'Service Unavailable' });
-    http.expectOne((request) => request.url === '/api/perfis/12/publicacoes')
+    http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/publicacoes')
       .flush({}, { status: 503, statusText: 'Service Unavailable' });
-    http.expectOne('/api/usuarios/12/avaliacoes')
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/avaliacoes')
       .flush({}, { status: 503, statusText: 'Service Unavailable' });
-    http.expectOne('/api/perfis/12/experiencias').flush([], { status: 503, statusText: 'Service Unavailable' });
-    http.expectOne('/api/perfis/12/certificacoes').flush([], { status: 503, statusText: 'Service Unavailable' });
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/experiencias').flush([], { status: 503, statusText: 'Service Unavailable' });
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/certificacoes').flush([], { status: 503, statusText: 'Service Unavailable' });
     harness.detectChanges();
 
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Ana Profissional');
@@ -382,19 +403,19 @@ describe('PerfilPublicoComponent', () => {
     expect(harness.routeNativeElement?.textContent).not.toContain('Ainda não há avaliações de trabalhos concluídos');
 
     harness.routeNativeElement!.querySelector<HTMLButtonElement>('.erro-ofertas button')!.click();
-    const perfil = http.expectOne('/api/perfis/12');
+    const perfil = http.expectOne('/api/perfis/ana.profissional');
     perfil.flush({
-      id: 12, nome: 'Ana Profissional', tituloProfissional: 'Eletricista', bio: null, cidade: 'Florianópolis',
+      id: 12, uuid: '7c9e6679-7425-40de-944b-e07fc1f90ae7', nomeUsuario: 'ana.profissional', nome: 'Ana Profissional', tituloProfissional: 'Eletricista', bio: null, cidade: 'Florianópolis',
       fotoUrl: null, capaUrl: null, especialidades: 'Elétrica', criadoEm: '2026-10-01T10:00:00',
       mediaNotas: null, quantidadeAvaliacoes: 0,
     });
-    http.expectOne((request) => request.url === '/api/perfis/12/anuncios').flush({
+    http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/anuncios').flush({
       itens: [], pagina: 0, tamanho: 6, totalItens: 0, totalPaginas: 0,
     });
-    http.expectOne((request) => request.url === '/api/perfis/12/publicacoes').flush({
+    http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/publicacoes').flush({
       itens: [], pagina: 0, tamanho: 12, totalItens: 0, totalPaginas: 0,
     });
-    http.expectOne('/api/usuarios/12/avaliacoes').flush([]);
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/avaliacoes').flush([]);
     flushHistorico();
     await harness.fixture.whenStable();
     harness.detectChanges();
@@ -408,17 +429,17 @@ describe('PerfilPublicoComponent', () => {
   });
 
   it('navega pelas páginas do portfólio usando a página solicitada pela API', async () => {
-    const harness = await RouterTestingHarness.create('/profissionais/12');
+    const harness = await RouterTestingHarness.create('/@ana.profissional');
     const perfil = {
-      id: 12, nome: 'Ana Profissional', tituloProfissional: null, bio: null, cidade: 'Florianópolis', fotoUrl: null, capaUrl: null,
+      id: 12, uuid: '7c9e6679-7425-40de-944b-e07fc1f90ae7', nomeUsuario: 'ana.profissional', nome: 'Ana Profissional', tituloProfissional: null, bio: null, cidade: 'Florianópolis', fotoUrl: null, capaUrl: null,
       especialidades: 'Eletricista', criadoEm: '2026-10-01T10:00:00', mediaNotas: null,
       quantidadeAvaliacoes: 0,
     };
-    http.expectOne('/api/perfis/12').flush(perfil);
-    http.expectOne((request) => request.url === '/api/perfis/12/anuncios').flush({
+    http.expectOne('/api/perfis/ana.profissional').flush(perfil);
+    http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/anuncios').flush({
       itens: [], pagina: 0, tamanho: 6, totalItens: 0, totalPaginas: 0,
     });
-    const primeira = http.expectOne((request) => request.url === '/api/perfis/12/publicacoes');
+    const primeira = http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/publicacoes');
     expect(primeira.request.params.get('pagina')).toBe('0');
     primeira.flush({
       itens: [{ id: 1, profissionalId: 12, profissionalNome: 'Ana Profissional', anuncioId: null,
@@ -426,19 +447,19 @@ describe('PerfilPublicoComponent', () => {
         totalCurtidas: 0, curtidaPeloUsuario: false }],
       pagina: 0, tamanho: 12, totalItens: 13, totalPaginas: 2,
     });
-    http.expectOne('/api/usuarios/12/avaliacoes').flush([]);
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/avaliacoes').flush([]);
     flushHistorico();
     harness.detectChanges();
 
     Array.from(harness.routeNativeElement!.querySelectorAll('button'))
       .find((button) => button.textContent?.includes('Próximas'))?.click();
     await harness.fixture.whenStable();
-    const perfilAtualizado = http.expectOne('/api/perfis/12');
+    const perfilAtualizado = http.expectOne('/api/perfis/ana.profissional');
     perfilAtualizado.flush(perfil);
-    http.expectOne((request) => request.url === '/api/perfis/12/anuncios').flush({
+    http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/anuncios').flush({
       itens: [], pagina: 0, tamanho: 6, totalItens: 0, totalPaginas: 0,
     });
-    const segunda = http.expectOne((request) => request.url === '/api/perfis/12/publicacoes');
+    const segunda = http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/publicacoes');
     expect(segunda.request.params.get('pagina')).toBe('1');
     segunda.flush({
       itens: [{ id: 13, profissionalId: 12, profissionalNome: 'Ana Profissional', anuncioId: null,
@@ -446,7 +467,7 @@ describe('PerfilPublicoComponent', () => {
         totalCurtidas: 0, curtidaPeloUsuario: false }],
       pagina: 1, tamanho: 12, totalItens: 13, totalPaginas: 2,
     });
-    http.expectOne('/api/usuarios/12/avaliacoes').flush([]);
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/avaliacoes').flush([]);
     flushHistorico();
     await harness.fixture.whenStable();
     harness.detectChanges();
@@ -456,9 +477,9 @@ describe('PerfilPublicoComponent', () => {
   });
 
   it('pagina todas as ofertas do profissional e mostra a quantidade total', async () => {
-    const harness = await RouterTestingHarness.create('/profissionais/12');
+    const harness = await RouterTestingHarness.create('/@ana.profissional');
     const perfil = {
-      id: 12, nome: 'Ana Profissional', tituloProfissional: null, bio: null, cidade: 'Florianópolis', fotoUrl: null, capaUrl: null,
+      id: 12, uuid: '7c9e6679-7425-40de-944b-e07fc1f90ae7', nomeUsuario: 'ana.profissional', nome: 'Ana Profissional', tituloProfissional: null, bio: null, cidade: 'Florianópolis', fotoUrl: null, capaUrl: null,
       especialidades: 'Eletricista', criadoEm: '2026-10-01T10:00:00', mediaNotas: null,
       quantidadeAvaliacoes: 0,
     };
@@ -468,14 +489,14 @@ describe('PerfilPublicoComponent', () => {
       habilidadeDesejada: '', status: 'ATIVO', usuarioId: 12, criadoEm: '2026-10-01T10:00:00',
       imagem: null, unidade: '/visita', autor: 'Ana Profissional', avatar: null, estrelas: null, exemplo: false,
     };
-    http.expectOne('/api/perfis/12').flush(perfil);
-    const primeira = http.expectOne((request) => request.url === '/api/perfis/12/anuncios');
+    http.expectOne('/api/perfis/ana.profissional').flush(perfil);
+    const primeira = http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/anuncios');
     expect(primeira.request.params.get('pagina')).toBe('0');
     primeira.flush({ itens: Array.from({ length: 6 }, (_, i) => ({ ...oferta, id: 81 + i })), pagina: 0, tamanho: 6, totalItens: 7, totalPaginas: 2 });
-    http.expectOne((request) => request.url === '/api/perfis/12/publicacoes').flush({
+    http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/publicacoes').flush({
       itens: [], pagina: 0, tamanho: 12, totalItens: 0, totalPaginas: 0,
     });
-    http.expectOne('/api/usuarios/12/avaliacoes').flush([]);
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/avaliacoes').flush([]);
     flushHistorico();
     harness.detectChanges();
     expect(harness.routeNativeElement?.textContent).toContain('7 serviços ativos');
@@ -484,14 +505,14 @@ describe('PerfilPublicoComponent', () => {
       .find((button) => button.textContent?.includes('Próximas')) as HTMLButtonElement;
     proxima.click();
     await harness.fixture.whenStable();
-    http.expectOne('/api/perfis/12').flush(perfil);
-    const segunda = http.expectOne((request) => request.url === '/api/perfis/12/anuncios');
+    http.expectOne('/api/perfis/ana.profissional').flush(perfil);
+    const segunda = http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/anuncios');
     expect(segunda.request.params.get('pagina')).toBe('1');
     segunda.flush({ itens: [{ ...oferta, id: 87 }], pagina: 1, tamanho: 6, totalItens: 7, totalPaginas: 2 });
-    http.expectOne((request) => request.url === '/api/perfis/12/publicacoes').flush({
+    http.expectOne((request) => request.url === '/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/publicacoes').flush({
       itens: [], pagina: 0, tamanho: 12, totalItens: 0, totalPaginas: 0,
     });
-    http.expectOne('/api/usuarios/12/avaliacoes').flush([]);
+    http.expectOne('/api/perfis/7c9e6679-7425-40de-944b-e07fc1f90ae7/avaliacoes').flush([]);
     flushHistorico();
     await harness.fixture.whenStable();
     harness.detectChanges();

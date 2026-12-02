@@ -20,5 +20,9 @@ public record PerfilDTO(
         long quantidadeAvaliacoes,
         boolean disponivelTrabalhos,
         long totalSeguidores,
-        long trabalhosConcluidos
+        long trabalhosConcluidos,
+        /** Identificador público não sequencial. */
+        String uuid,
+        /** Nome de usuário do perfil (URL /@nome). */
+        String nomeUsuario
 ) {}

@@ -50,29 +50,37 @@ public class PerfilController {
     private final UploadService uploadService;
     private final PublicacaoPortfolioService publicacaoPortfolioService;
 
-    @GetMapping("/perfis/{id}")
-    public ResponseEntity<PerfilDTO> buscarPublico(@PathVariable Long id) {
-        var usuario = usuarioService.buscarPerfilPublico(id);
+    /** Perfil público por nome de usuário ("paula" ou "@paula") ou UUID; ids sequenciais não são aceitos. */
+    @GetMapping("/perfis/{identificador}")
+    public ResponseEntity<PerfilDTO> buscarPublico(@PathVariable String identificador) {
+        var usuario = usuarioService.resolverPerfilPublico(identificador);
         return ResponseEntity.ok(usuarioService.toPerfilDTO(usuario));
     }
 
-    @GetMapping("/perfis/{id}/anuncios")
+    /** Confere se um nome de usuário pode ser usado pela conta autenticada. */
+    @GetMapping("/perfil/nome-usuario/disponibilidade")
+    public ResponseEntity<java.util.Map<String, Object>> disponibilidadeNomeUsuario(
+            @RequestParam @Size(max = 40) String nome, Authentication authentication) {
+        return ResponseEntity.ok(usuarioService.disponibilidadeNomeUsuario(nome, (String) authentication.getPrincipal()));
+    }
+
+    @GetMapping("/perfis/{identificador}/anuncios")
     public ResponseEntity<PaginaDTO<AnuncioResponseDTO>> listarOfertas(
-            @PathVariable Long id,
+            @PathVariable String identificador,
             @RequestParam(defaultValue = "0") @Min(0) @Max(1_000_000) int pagina,
             @RequestParam(defaultValue = "6") @Min(1) @Max(20) int tamanho) {
-        usuarioService.buscarPerfilPublico(id);
+        var id = usuarioService.resolverPerfilPublico(identificador).getId();
         var pageable = PageRequest.of(pagina, tamanho, Sort.by(Sort.Direction.DESC, "criadoEm", "id"));
         return ResponseEntity.ok(PaginaDTO.de(anuncioService.listarOfertasPublicasDoUsuario(id, pageable)));
     }
 
-    @GetMapping("/perfis/{id}/publicacoes")
+    @GetMapping("/perfis/{identificador}/publicacoes")
     public ResponseEntity<PaginaDTO<PublicacaoPortfolioDTO>> listarPublicacoes(
-            @PathVariable Long id,
+            @PathVariable String identificador,
             @RequestParam(defaultValue = "0") @Min(0) @Max(1_000_000) int pagina,
             @RequestParam(defaultValue = "6") @Min(1) @Max(20) int tamanho,
             Authentication authentication) {
-        usuarioService.buscarPerfilPublico(id);
+        var id = usuarioService.resolverPerfilPublico(identificador).getId();
         var pageable = PageRequest.of(pagina, tamanho, Sort.by(Sort.Direction.DESC, "criadoEm", "id"));
         String email = authentication == null || authentication instanceof AnonymousAuthenticationToken
                 ? null : (String) authentication.getPrincipal();

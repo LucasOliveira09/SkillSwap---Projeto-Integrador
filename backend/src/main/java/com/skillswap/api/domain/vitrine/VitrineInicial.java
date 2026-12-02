@@ -41,6 +41,7 @@ public class VitrineInicial implements CommandLineRunner {
             var semente = json.readValue(arquivo, Semente.class);
             demonstracao = usuarios.findByEmail("demo@skillswap.invalid").orElseGet(() -> usuarios.save(
                 Usuario.builder().nome("Exemplos ilustrativos").email("demo@skillswap.invalid")
+                    .nomeUsuario(com.skillswap.api.domain.usuario.NomesUsuario.gerarUnico(usuarios, "Exemplos ilustrativos", null))
                     .senha(senhas.encode(java.util.UUID.randomUUID().toString())).build()));
             for (int i = 0; i < semente.anuncios().size(); i++) inserirOferta(semente.anuncios().get(i), i);
             inserirItens("categorias", semente.categorias());

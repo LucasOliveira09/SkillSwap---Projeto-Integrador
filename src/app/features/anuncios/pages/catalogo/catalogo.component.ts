@@ -161,6 +161,7 @@ export class CatalogoComponent {
       cidade: anuncio.cidade,
       exemplo: anuncio.exemplo,
       autorId: anuncio.usuarioId,
+      autorNomeUsuario: anuncio.usuarioNomeUsuario ?? null,
       patrocinado: !!anuncio.patrocinado,
     };
   }

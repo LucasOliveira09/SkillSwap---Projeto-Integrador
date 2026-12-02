@@ -37,6 +37,10 @@ public record UpdatePerfilDTO(
                 flags = Pattern.Flag.CASE_INSENSITIVE, message = "Informe um site com endereço HTTPS válido")
         String siteUrl,
 
+        /** Nome de usuário público (3 a 30: a-z, 0-9, ponto e sublinhado); "@" inicial é ignorado. */
+        @Size(max = 31, message = "O nome de usuário deve ter no máximo 30 caracteres")
+        String nomeUsuario,
+
         Boolean perfilPublico,
 
         Boolean disponivelTrabalhos

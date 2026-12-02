@@ -17,10 +17,11 @@ import java.util.List;
 @Validated
 public class CertificacaoProfissionalController {
     private final CertificacaoProfissionalService service;
+    private final UsuarioService usuarios;
 
-    @GetMapping("/api/perfis/{id}/certificacoes")
-    public List<CertificacaoProfissionalDTO> listarPublicas(@PathVariable @Positive Long id) {
-        return service.listarPublicas(id);
+    @GetMapping("/api/perfis/{identificador}/certificacoes")
+    public List<CertificacaoProfissionalDTO> listarPublicas(@PathVariable String identificador) {
+        return service.listarPublicas(usuarios.resolverPerfilPublico(identificador).getId());
     }
 
     @GetMapping("/api/certificacoes")

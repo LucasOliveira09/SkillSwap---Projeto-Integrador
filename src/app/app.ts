@@ -1,4 +1,5 @@
 import { Component, Injector, effect, inject, signal } from '@angular/core';
+import { rotaPerfil } from './shared/rota-perfil';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SessaoService } from './features/conta/data-access/sessao.service';
@@ -62,7 +63,7 @@ export class App {
     }
     this.perfilApi.meuPerfil().subscribe({
       next: (perfil) => void this.router.navigate(perfil.perfilPublico === false
-        ? ['/meu-perfil'] : ['/profissionais', perfil.id]),
+        ? ['/meu-perfil'] : rotaPerfil(perfil.nomeUsuario)),
       error: () => this.abrirConta(),
     });
   }

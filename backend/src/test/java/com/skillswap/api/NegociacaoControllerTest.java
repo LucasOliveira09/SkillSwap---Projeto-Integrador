@@ -313,7 +313,7 @@ class NegociacaoControllerTest {
                 .andExpect(status().isConflict());
         mvc.perform(get("/api/usuarios/{id}/avaliacoes", anuncianteId))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].respostaProfissional").value("Obrigado pelo retorno."));
-        mvc.perform(get("/api/perfis/{id}", anuncianteId))
+        mvc.perform(get("/api/perfis/{id}", perfil(anuncianteId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.mediaNotas").value(5.0))
                 .andExpect(jsonPath("$.quantidadeAvaliacoes").value(1));
@@ -432,4 +432,13 @@ class NegociacaoControllerTest {
         return tools.jackson.databind.json.JsonMapper.builder().build()
                 .readTree(resposta.getResponse().getContentAsString()).get("id").asLong();
     }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.skillswap.api.domain.usuario.UsuarioRepository repositorioUsuariosPerfil;
+
+    /** UUID público do perfil (as rotas /api/perfis não aceitam mais o id sequencial). */
+    private String perfil(Long id) {
+        return repositorioUsuariosPerfil.findById(id).orElseThrow().getUuid();
+    }
+
 }

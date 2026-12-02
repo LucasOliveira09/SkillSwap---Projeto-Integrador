@@ -17,10 +17,11 @@ import java.util.List;
 @Validated
 public class ExperienciaProfissionalController {
     private final ExperienciaProfissionalService service;
+    private final UsuarioService usuarios;
 
-    @GetMapping("/api/perfis/{id}/experiencias")
-    public List<ExperienciaProfissionalDTO> listarPublicas(@PathVariable @Positive Long id) {
-        return service.listarPublicas(id);
+    @GetMapping("/api/perfis/{identificador}/experiencias")
+    public List<ExperienciaProfissionalDTO> listarPublicas(@PathVariable String identificador) {
+        return service.listarPublicas(usuarios.resolverPerfilPublico(identificador).getId());
     }
 
     @GetMapping("/api/experiencias")

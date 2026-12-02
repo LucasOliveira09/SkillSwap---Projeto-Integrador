@@ -20,7 +20,7 @@ describe('AnuncioCardComponent', () => {
     const fixture = TestBed.createComponent(AnuncioCardComponent);
     const base: CartaoAnuncio = {
       id: '2', titulo: 'Conserto de bicicletas', categoria: 'Manutenção', filtros: [], preco: 50, unidade: '',
-      trocaPor: '', detalhes: [], autor: 'Ana', autorId: 7, estrelas: null, quando: 'Hoje', cidade: 'Florianópolis',
+      trocaPor: '', detalhes: [], autor: 'Ana', autorId: 7, autorNomeUsuario: 'ana.lima', estrelas: null, quando: 'Hoje', cidade: 'Florianópolis',
       exemplo: false,
     };
     fixture.componentRef.setInput('anuncio', base);
@@ -45,7 +45,7 @@ describe('AnuncioCardComponent', () => {
       trocaPor: '',
       detalhes: [],
       autor: 'Professora Ana',
-      autorId: 7,
+      autorId: 7, autorNomeUsuario: 'ana.lima',
       estrelas: null,
       quando: 'Hoje',
       cidade: 'Florianópolis / SC',
@@ -55,7 +55,7 @@ describe('AnuncioCardComponent', () => {
     fixture.detectChanges();
 
     const link = fixture.nativeElement.querySelector('.foto-link') as HTMLAnchorElement;
-    expect(fixture.nativeElement.querySelector('.avatar-link')?.getAttribute('href')).toBe('/profissionais/7');
+    expect(fixture.nativeElement.querySelector('.avatar-link')?.getAttribute('href')).toBe('/@ana.lima');
     expect(fixture.nativeElement.querySelector('.avatar-link')?.getAttribute('aria-label')).toBe('Ver perfil de Professora Ana');
     expect(link.hasAttribute('aria-label')).toBeFalse();
     expect(link.textContent).toContain(anuncio.categoria);
@@ -82,7 +82,7 @@ describe('AnuncioCardComponent', () => {
     const fixture = TestBed.createComponent(AnuncioCardComponent);
     fixture.componentRef.setInput('anuncio', {
       id: '1', titulo: 'Aula de violão', categoria: 'Aulas e instrução', filtros: [],
-      preco: 80, unidade: 'hora', trocaPor: '', detalhes: [], autor: 'Ana', autorId: 7,
+      preco: 80, unidade: 'hora', trocaPor: '', detalhes: [], autor: 'Ana', autorId: 7, autorNomeUsuario: 'ana.lima',
       estrelas: null, quando: 'Hoje', cidade: 'Florianópolis / SC', exemplo: false,
       imagem: '/api/uploads/foto-ausente.png',
     });

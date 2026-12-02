@@ -21,7 +21,11 @@ export const routes: Routes = [
     loadChildren: () => import('./features/painel/painel.module').then((m) => m.PainelModule),
   },
   {
-    matcher: prefixos('meu-perfil', 'profissionais'),
+    // Perfis públicos em /@nome, além de /meu-perfil e /profissionais.
+    matcher: (segmentos, grupo, rota) =>
+      segmentos.length > 0 && segmentos[0].path.startsWith('@')
+        ? { consumed: [] }
+        : prefixos('meu-perfil', 'profissionais')(segmentos, grupo, rota),
     loadChildren: () => import('./features/perfil/perfil.module').then((m) => m.PerfilModule),
   },
   {

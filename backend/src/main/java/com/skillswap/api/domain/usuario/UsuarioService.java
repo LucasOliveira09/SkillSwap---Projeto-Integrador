@@ -46,6 +46,7 @@ public class UsuarioService {
                 .nome(dto.nome())
                 .email(dto.email())
                 .senha(passwordEncoder.encode(dto.senha()))
+                .nomeUsuario(gerarNomeUsuarioUnico(dto.nome(), dto.email()))
                 .build();
         return usuarioRepository.save(usuario);
     }
@@ -59,6 +60,39 @@ public class UsuarioService {
     public Usuario buscarPerfilPublico(Long id) {
         return usuarioRepository.findByIdAndPerfilPublicoTrue(id)
                 .orElseThrow(() -> new NaoEncontradoException("Perfil não encontrado"));
+    }
+
+    /**
+     * Perfil público pelo identificador da URL: nome de usuário ("paula" ou "@paula") ou UUID.
+     * Números sequenciais não são aceitos, para não permitir percorrer os perfis por id.
+     */
+    @Transactional(readOnly = true)
+    public Usuario resolverPerfilPublico(String identificador) {
+        var valor = NomesUsuario.normalizar(identificador);
+        var usuario = NomesUsuario.ehUuid(valor)
+                ? usuarioRepository.findByUuidAndPerfilPublicoTrue(valor)
+                : NomesUsuario.problema(valor) == null || valor.matches("[a-z0-9._]{3,30}")
+                    ? usuarioRepository.findByNomeUsuarioAndPerfilPublicoTrue(valor)
+                    : java.util.Optional.<Usuario>empty();
+        return usuario.orElseThrow(() -> new NaoEncontradoException("Perfil não encontrado"));
+    }
+
+    /** Nome de usuário livre a partir do nome (sufixo numérico em caso de colisão). */
+    public String gerarNomeUsuarioUnico(String nome, String email) {
+        return NomesUsuario.gerarUnico(usuarioRepository, nome, email);
+    }
+
+    /** Disponibilidade para a tela de edição (o próprio nome atual conta como disponível). */
+    @Transactional(readOnly = true)
+    public java.util.Map<String, Object> disponibilidadeNomeUsuario(String desejado, String emailAutenticado) {
+        var nome = NomesUsuario.normalizar(desejado);
+        var problema = NomesUsuario.problema(nome);
+        if (problema != null) return java.util.Map.of("nomeUsuario", nome, "disponivel", false, "motivo", problema);
+        var atual = findByEmail(emailAutenticado);
+        boolean ocupado = usuarioRepository.existsByNomeUsuarioAndIdNot(nome, atual.getId());
+        return ocupado
+                ? java.util.Map.of("nomeUsuario", nome, "disponivel", false, "motivo", "Este nome de usuário já está em uso")
+                : java.util.Map.of("nomeUsuario", nome, "disponivel", true);
     }
 
     public Usuario findByEmail(String email) {
@@ -191,6 +225,14 @@ public class UsuarioService {
     }
 
     private void aplicarAtualizacao(Usuario usuario, UpdatePerfilDTO dto) {
+        if (dto.nomeUsuario() != null) {
+            var nome = NomesUsuario.normalizar(dto.nomeUsuario());
+            var problema = NomesUsuario.problema(nome);
+            if (problema != null) throw new IllegalArgumentException(problema);
+            if (usuario.getId() != null && usuarioRepository.existsByNomeUsuarioAndIdNot(nome, usuario.getId()))
+                throw new com.skillswap.api.infra.exception.ConflitoException("Este nome de usuário já está em uso");
+            usuario.setNomeUsuario(nome);
+        }
         if (dto.nome() != null) usuario.setNome(dto.nome().strip());
         if (dto.tituloProfissional() != null) usuario.setTituloProfissional(dto.tituloProfissional().strip());
         if (dto.bio() != null) usuario.setBio(dto.bio().strip());
@@ -228,7 +270,8 @@ public class UsuarioService {
                 u.getEspecialidades(), u.getCriadoEm(),
                 resumo == null ? null : resumo.media(), resumo == null ? 0 : resumo.quantidade(),
                 u.isDisponivelTrabalhos(), social == null ? 0 : social.getTotalSeguidores(),
-                social == null ? 0 : social.getTrabalhosConcluidos()
+                social == null ? 0 : social.getTrabalhosConcluidos(),
+                u.getUuid(), u.getNomeUsuario()
         );
     }
 }

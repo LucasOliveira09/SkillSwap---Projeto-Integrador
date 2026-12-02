@@ -130,6 +130,15 @@ Profissionais pagam para que um anúncio apareça **antes dos demais** na busca 
 
 Anúncio com destaque pago confirmado não pode ser excluído (409), só pausado: o pagamento faz parte do histórico. Testes: `PatrocinioAnuncioTest`.
 
+### Endereço público do perfil
+
+Perfis abrem pelo **nome de usuário único** (`/@paula.profissional`, como numa rede social) ou pelo **UUID** público; o id sequencial não abre perfis (404), para não permitir percorrer contas por número. Todas as rotas `/api/perfis/{identificador}` (perfil, anúncios, publicações, avaliações, experiências, certificações e seguidores) aceitam o nome de usuário, com ou sem `@`, ou o UUID.
+
+- Nome de usuário: 3 a 30 caracteres, letras minúsculas, números, ponto e sublinhado, com pelo menos uma letra; sem ponto no início, no fim ou repetido; nomes de rotas e do sistema são reservados.
+- Gerado no cadastro a partir do nome ("Ana Lima" → `ana.lima`, depois `ana.lima2`); a pessoa troca em *Editar perfil* (`PATCH /api/perfil` com `nomeUsuario`; 400 se inválido, 409 se em uso).
+- `GET /api/perfil/nome-usuario/disponibilidade?nome=` responde se o nome pode ser usado.
+- Migração Java `V28` cria `uuid_publico` e `nome_usuario` (únicos) e preenche as contas existentes. Testes: `PerfilNomeUsuarioTest`.
+
 ### Publicações no perfil
 
 O profissional publica pelo próprio perfil público, numa janela no estilo de rede profissional ("Começar uma publicação"): texto de até 3000 caracteres, até 6 fotos e serviço vinculado opcional. Publicação só de texto é aceita; vazia responde 400 ("Escreva um texto ou adicione pelo menos uma foto"). Editar e excluir ficam no menu "…" de cada post; a página *Editar perfil* cuida só dos dados do perfil. Migração V27 amplia a legenda para 3000 caracteres. Teste: `PublicacaoTextoTest`.

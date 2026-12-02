@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { rotaPerfil } from '../../../../shared/rota-perfil';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { combineLatest, of, Subject } from 'rxjs';
@@ -22,6 +23,7 @@ const estadoCarregando: EstadoBusca = { carregando: true, erro: false, pagina: n
   styleUrl: './busca-profissionais.component.scss',
 })
 export class BuscaProfissionaisComponent {
+  protected readonly rotaPerfil = rotaPerfil;
   private readonly api = inject(PerfilApiService);
   private readonly anunciosApi = inject(AnunciosApiService);
   private readonly rota = inject(ActivatedRoute);

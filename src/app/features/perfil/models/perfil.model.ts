@@ -17,6 +17,10 @@ export interface PerfilProfissional {
   disponivelTrabalhos: boolean;
   totalSeguidores: number;
   trabalhosConcluidos: number;
+  /** Identificador público não sequencial. */
+  uuid: string;
+  /** Nome de usuário único do perfil (URL /@nome). */
+  nomeUsuario: string;
 }
 
 export interface EstadoSeguindo {
@@ -81,6 +85,7 @@ export interface AtualizacaoPerfil {
   siteUrl?: string;
   perfilPublico?: boolean;
   disponivelTrabalhos?: boolean;
+  nomeUsuario?: string;
 }
 
 export interface PaginaPerfisProfissionais {

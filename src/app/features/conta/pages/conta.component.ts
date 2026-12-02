@@ -9,6 +9,7 @@ import { NegociacaoApiService } from '../../negociacao/data-access/negociacao-ap
 import { Acordo, Proposta } from '../../negociacao/models/negociacao.model';
 import { NotificacoesApiService } from '../data-access/notificacoes-api.service';
 import { Notificacao } from '../models/notificacao.model';
+import { PADRAO_NOME_USUARIO } from '../../../shared/rota-perfil';
 
 const ROTA_DETALHE_ANUNCIO = /^\/anuncios\/[A-Za-z0-9_-]+$/;
 const ROTA_EDICAO_ANUNCIO = /^\/anuncios\/\d+\/editar$/;
@@ -22,7 +23,9 @@ export function destinoPosLogin(destino: string | null): string {
     (destino !== null && /^\/mensagens(?:\?(?:acordo|conversa)=[1-9]\d{0,14})?$/.test(destino)) ||
     (destino && ROTA_EDICAO_ANUNCIO.test(destino)) ||
     (destino && ROTA_DETALHE_ANUNCIO.test(destino)) ||
-    (destino && ROTA_DETALHE_ACORDO.test(destino))
+    (destino && ROTA_DETALHE_ACORDO.test(destino)) ||
+    // Perfil público por nome de usuário (/@nome).
+    (destino !== null && destino.startsWith('/@') && PADRAO_NOME_USUARIO.test(destino.slice(2)))
   ) {
     return destino;
   }

@@ -6,7 +6,7 @@ import { SessaoService } from '../../../conta/data-access/sessao.service';
 import { Conversa } from '../../models/conversa.model';
 
 const conversaPadrao = (id = 7, extras: Record<string, unknown> = {}) => ({
-  id, outroParticipanteId: 1, outroParticipanteNome: 'Ana', outroFotoUrl: null,
+  id, outroParticipanteId: 1, outroParticipanteNomeUsuario: 'ana', outroParticipanteNome: 'Ana', outroFotoUrl: null,
   anuncioId: 3, anuncioTitulo: 'Aula de violão', anuncioImagem: null, cidade: 'Ourinhos', modalidade: 'VENDA' as const,
   status: null, acordoId: null, acordoStatus: null, podeEnviar: true, naoLidas: 0,
   ultimaMensagem: null, criadoEm: '2026-10-26T10:00:00', atualizadaEm: '2026-10-26T10:00:00', ...extras,
@@ -35,7 +35,7 @@ describe('CaixaMensagensComponent', () => {
     });
     http.expectOne('/api/conversas?pagina=0&tamanho=20').flush({
       itens: [{
-        id: 7, outroParticipanteId: 1, outroParticipanteNome: 'Ana', outroFotoUrl: null,
+        id: 7, outroParticipanteId: 1, outroParticipanteNomeUsuario: 'ana', outroParticipanteNome: 'Ana', outroFotoUrl: null,
         anuncioId: 3, anuncioTitulo: 'Aula de violão',
         anuncioImagem: null, cidade: 'Ourinhos', modalidade: 'VENDA',
         anuncianteId: 1, anuncianteNome: 'Ana', proponenteId: 2, proponenteNome: 'Bruno',
@@ -155,7 +155,7 @@ describe('CaixaMensagensComponent', () => {
       proposta: { anuncioId: number; servico: string; escopo: string; formaPagamento: string; valor: number; parcelas: number; duracao: string; validadeEm: string };
     };
     componente.abrirFormularioProposta(conversa);
-    http.expectOne('/api/perfis/1/anuncios?pagina=0&tamanho=50').flush({
+    http.expectOne('/api/perfis/ana/anuncios?pagina=0&tamanho=50').flush({
       itens: [{ id: 4, titulo: 'Aula de francês', modalidade: 'VENDA', categoria: 'AULAS' }],
       pagina: 0, totalPaginas: 1,
     });
@@ -167,7 +167,7 @@ describe('CaixaMensagensComponent', () => {
     await new Promise(resolve => setTimeout(resolve, 250));
     TestBed.tick();
     componente.abrirFormularioProposta(conversa);
-    http.expectOne('/api/perfis/1/anuncios?pagina=0&tamanho=50').flush({
+    http.expectOne('/api/perfis/ana/anuncios?pagina=0&tamanho=50').flush({
       itens: [{ id: 4, titulo: 'Aula de francês', modalidade: 'VENDA', categoria: 'AULAS' }],
       pagina: 0, totalPaginas: 1,
     });
@@ -199,7 +199,7 @@ describe('CaixaMensagensComponent', () => {
     await new Promise(resolve => setTimeout(resolve, 250));
     TestBed.tick();
     componente.abrirFormularioProposta(conversa);
-    http.expectOne('/api/perfis/1/anuncios?pagina=0&tamanho=50').flush({
+    http.expectOne('/api/perfis/ana/anuncios?pagina=0&tamanho=50').flush({
       itens: [{ id: 4, titulo: 'Aula de francês', modalidade: 'VENDA', categoria: 'AULAS' }],
       pagina: 0, totalPaginas: 1,
     });

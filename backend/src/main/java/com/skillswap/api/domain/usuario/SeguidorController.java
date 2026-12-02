@@ -12,23 +12,24 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/perfis/{id}/seguidores/me")
+@RequestMapping("/api/perfis/{identificador}/seguidores/me")
 @RequiredArgsConstructor
 public class SeguidorController {
     private final SeguidorService service;
+    private final UsuarioService usuarios;
 
     @GetMapping
-    public EstadoSeguindoDTO estado(@PathVariable Long id, Authentication auth) {
-        return service.estado(id, (String) auth.getPrincipal());
+    public EstadoSeguindoDTO estado(@PathVariable String identificador, Authentication auth) {
+        return service.estado(usuarios.resolverPerfilPublico(identificador).getId(), (String) auth.getPrincipal());
     }
 
     @PutMapping
-    public ResponseEntity<EstadoSeguindoDTO> seguir(@PathVariable Long id, Authentication auth) {
-        return ResponseEntity.ok(service.seguir(id, (String) auth.getPrincipal()));
+    public ResponseEntity<EstadoSeguindoDTO> seguir(@PathVariable String identificador, Authentication auth) {
+        return ResponseEntity.ok(service.seguir(usuarios.resolverPerfilPublico(identificador).getId(), (String) auth.getPrincipal()));
     }
 
     @DeleteMapping
-    public ResponseEntity<EstadoSeguindoDTO> deixarDeSeguir(@PathVariable Long id, Authentication auth) {
-        return ResponseEntity.ok(service.deixarDeSeguir(id, (String) auth.getPrincipal()));
+    public ResponseEntity<EstadoSeguindoDTO> deixarDeSeguir(@PathVariable String identificador, Authentication auth) {
+        return ResponseEntity.ok(service.deixarDeSeguir(usuarios.resolverPerfilPublico(identificador).getId(), (String) auth.getPrincipal()));
     }
 }

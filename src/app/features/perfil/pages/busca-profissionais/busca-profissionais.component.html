@@ -100,7 +100,7 @@
         <div class="lista-profissionais">
           @for (profissional of pagina.itens; track profissional.id) {
             <article class="cartao-profissional">
-              <a class="foto-link" [routerLink]="['/profissionais', profissional.id]" [attr.aria-label]="'Ver perfil de ' + profissional.nome">
+              <a class="foto-link" [routerLink]="rotaPerfil(profissional.nomeUsuario)" [attr.aria-label]="'Ver perfil de ' + profissional.nome">
                 @if (profissional.fotoUrl) {
                   <img class="foto" [src]="profissional.fotoUrl" alt="" loading="lazy" />
                 } @else {
@@ -109,7 +109,7 @@
               </a>
 
               <div class="dados-profissional">
-                <h3><a [routerLink]="['/profissionais', profissional.id]">{{ profissional.nome }}</a></h3>
+                <h3><a [routerLink]="rotaPerfil(profissional.nomeUsuario)">{{ profissional.nome }}</a></h3>
                 @if (profissional.tituloProfissional) {
                   <p class="titulo-profissional">{{ profissional.tituloProfissional }}</p>
                 }
@@ -146,7 +146,7 @@
                 }
               </div>
 
-              <a mat-stroked-button color="primary" class="acao-perfil" [routerLink]="['/profissionais', profissional.id]">
+              <a mat-stroked-button color="primary" class="acao-perfil" [routerLink]="rotaPerfil(profissional.nomeUsuario)">
                 Ver perfil
               </a>
             </article>
