@@ -15,6 +15,8 @@ export interface CartaoAnuncio {
   cidade: string;
   exemplo: boolean;
   autorId?: number;
+  /** Destaque pago vigente: aparece primeiro na busca, com selo "Patrocinado". */
+  patrocinado?: boolean;
 }
 
 export interface ItemColecao {

@@ -45,16 +45,46 @@
               }
             </p>
             <small>Criado em {{ anuncio.criadoEm | date: 'dd/MM/yyyy' }}</small>
+            @let destaque = destaquePorAnuncio().get(anuncio.id);
+            @if (destaque?.vigente; as vigente) {
+              <p class="destaque ativo"><app-icone nome="destaque" /> Patrocinado na busca até {{ vigente.fimEm | date: "dd/MM 'às' HH:mm" }}</p>
+            }
+            @if (destaque?.pendente; as pendente) {
+              <div class="destaque pendente" role="status">
+                <span><app-icone nome="relogio" /> Destaque de {{ pendente.planoRotulo }} ({{ pendente.valor | currency: 'BRL':'symbol':'1.2-2':'pt-BR' }}) aguardando confirmação do pagamento.</span>
+                <button mat-button type="button" [disabled]="enviandoPatrocinio()" (click)="cancelarDestaque(pendente)">Cancelar pedido</button>
+              </div>
+            }
             <div class="acoes">
               <a mat-stroked-button [routerLink]="['/anuncios', anuncio.id, 'editar']">Editar anúncio</a>
               <button mat-button type="button" [disabled]="alterandoId() !== null" (click)="alternarStatus(anuncio)">
                 @if (alterandoId() === anuncio.id) { Atualizando... }
                 @else { {{ anuncio.status === 'ATIVO' ? 'Pausar anúncio' : 'Reativar anúncio' }} }
               </button>
+              @if (anuncio.status === 'ATIVO' && !destaque?.pendente && planos().length) {
+                <button mat-flat-button type="button" class="botao-destacar" [attr.aria-expanded]="escolhendoPlanoId() === anuncio.id"
+                  (click)="abrirPlanos(anuncio)">
+                  <app-icone nome="destaque" /> {{ destaque?.vigente ? 'Estender destaque' : 'Destacar na busca' }}
+                </button>
+              }
               <button mat-button type="button" class="excluir" [disabled]="alterandoId() !== null" (click)="excluir(anuncio)">
                 Excluir anúncio
               </button>
             </div>
+            @if (escolhendoPlanoId() === anuncio.id) {
+              <div class="planos-destaque" role="group" [attr.aria-label]="'Planos de destaque para ' + anuncio.titulo">
+                <p>Seu anúncio aparece <strong>antes dos outros na busca</strong>, com o selo “Patrocinado”. O destaque começa quando a equipe SkillSwap confirma o pagamento.</p>
+                <div class="opcoes-planos">
+                  @for (plano of planos(); track plano.plano) {
+                    <button type="button" class="plano" [disabled]="enviandoPatrocinio()" (click)="solicitarDestaque(anuncio, plano.plano)">
+                      <strong>{{ plano.rotulo }}</strong>
+                      <span>{{ plano.valor | currency: 'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+                      <small>{{ (plano.valor / plano.dias) | currency: 'BRL':'symbol':'1.2-2':'pt-BR' }} por dia</small>
+                    </button>
+                  }
+                </div>
+              </div>
+            }
           </div>
         </article>
       }

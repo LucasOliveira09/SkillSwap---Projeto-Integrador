@@ -21,6 +21,8 @@ export interface AnuncioApi extends Omit<DadosAnuncio, 'categoria'> {
   exemplo: boolean;
   mediaAvaliacoesAnuncio?: number | null;
   quantidadeAvaliacoesAnuncio?: number;
+  /** Destaque pago vigente na busca. */
+  patrocinado?: boolean;
 }
 
 export interface ComentarioAnuncioApi {

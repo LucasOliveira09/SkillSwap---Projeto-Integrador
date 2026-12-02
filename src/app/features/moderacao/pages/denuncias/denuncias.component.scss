@@ -30,3 +30,4 @@ dd { margin: 3px 0 0; color: var(--ss-text); font-size: 13px; overflow-wrap: any
 .estado, .erro { padding: 14px; border-radius: 8px; background: var(--ss-soft); color: var(--ss-muted); }
 .erro { color: #9f2525; background: #fff1f0; }
 @media (max-width: 540px) { .pagina-moderacao { padding: 20px 16px 48px; } dl { grid-template-columns: 1fr; } .acoes { align-items: stretch; flex-direction: column; } }
+.link-destaques { display: inline-block; margin-top: 8px; color: var(--ss-blue); font-weight: 600; }

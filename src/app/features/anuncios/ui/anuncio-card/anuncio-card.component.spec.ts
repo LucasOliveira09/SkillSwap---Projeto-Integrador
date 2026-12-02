@@ -16,6 +16,23 @@ describe('AnuncioCardComponent', () => {
     }).compileComponents();
   });
 
+  it('marca anúncio com destaque pago como Patrocinado', () => {
+    const fixture = TestBed.createComponent(AnuncioCardComponent);
+    const base: CartaoAnuncio = {
+      id: '2', titulo: 'Conserto de bicicletas', categoria: 'Manutenção', filtros: [], preco: 50, unidade: '',
+      trocaPor: '', detalhes: [], autor: 'Ana', autorId: 7, estrelas: null, quando: 'Hoje', cidade: 'Florianópolis',
+      exemplo: false,
+    };
+    fixture.componentRef.setInput('anuncio', base);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.selo-patrocinado')).toBeNull();
+
+    fixture.componentRef.setInput('anuncio', { ...base, patrocinado: true });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.selo-patrocinado')?.textContent).toContain('Patrocinado');
+    expect(fixture.nativeElement.querySelector('.anuncio-card')?.classList).toContain('patrocinado');
+  });
+
   it('inclui no nome acessível os rótulos visíveis no link da imagem', () => {
     const fixture = TestBed.createComponent(AnuncioCardComponent);
     const anuncio: CartaoAnuncio = {

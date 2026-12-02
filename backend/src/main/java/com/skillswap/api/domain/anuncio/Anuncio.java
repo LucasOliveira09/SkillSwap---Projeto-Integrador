@@ -67,6 +67,13 @@ public class Anuncio {
     private boolean exemplo = false;
     @Column(length = 2200)
     private String textoBusca;
+    /** Fim do destaque pago na busca; nulo ou no passado = sem patrocínio. */
+    @Column(name = "destaque_ate")
+    private LocalDateTime destaqueAte;
+
+    public boolean patrocinadoEm(LocalDateTime instante) {
+        return destaqueAte != null && destaqueAte.isAfter(instante);
+    }
 
     @OneToMany(mappedBy = "anuncio", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default

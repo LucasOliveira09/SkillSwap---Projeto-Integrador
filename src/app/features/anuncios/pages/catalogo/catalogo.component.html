@@ -2,19 +2,16 @@
   <div class="inicio-topo">
     <section class="hero pagina" aria-labelledby="inicio-titulo">
       <div class="hero-texto">
-        <span class="sobretitulo">GENTE BOA NO QUE FAZ</span>
         <h1 id="inicio-titulo">Seu próximo projeto<br />começa com um <em>talento.</em></h1>
-        <p>Encontre serviços, aprenda algo novo ou troque habilidades. Conheça quem faz antes de combinar.</p>
+        <p>Contrate serviços, aprenda algo novo ou troque habilidades com gente da sua região.</p>
         <div class="hero-acoes">
-          <a class="acao-principal" [routerLink]="[]" fragment="lista-anuncios">Explorar serviços <span aria-hidden="true">↗</span></a>
-          <a class="acao-secundaria" routerLink="/profissionais">Conhecer profissionais</a>
+          <a class="acao-principal" [routerLink]="[]" fragment="lista-anuncios">Explorar serviços</a>
+          <a class="acao-secundaria" routerLink="/anuncios" [queryParams]="{ modalidade: 'TROCA' }">Ver trocas</a>
+          <a class="acao-secundaria" routerLink="/profissionais">Profissionais</a>
         </div>
-        <span class="hero-nota"><app-icone nome="local" /> Conexões que começam perto de você</span>
       </div>
       <div class="hero-visual" aria-hidden="true">
         <img src="images/legado/servico-eletricista.webp" alt="" width="420" height="320" fetchpriority="high" />
-        <span class="selo-visual"><app-icone nome="troca" /> Um talento. Muitas possibilidades.</span>
-        <span class="imagem-ilustrativa">Imagem ilustrativa</span>
       </div>
     </section>
   </div>
@@ -22,13 +19,8 @@
 
 <div class="pagina catalogo">
   @if (!temFiltro()) {
-    <nav class="atalhos" aria-label="Como você quer começar?">
-      <a routerLink="/anuncios" [queryParams]="{ modalidade: 'VENDA' }"><span class="atalho-icone"><app-icone nome="busca" /></span><div><strong>Preciso de um serviço</strong><span>Explore ofertas para o seu dia a dia</span></div><span aria-hidden="true">↗</span></a>
-      <a routerLink="/anuncios" [queryParams]="{ modalidade: 'TROCA' }"><span class="atalho-icone verde"><app-icone nome="troca" /></span><div><strong>Quero trocar habilidades</strong><span>Compartilhe o que você faz bem</span></div><span aria-hidden="true">↗</span></a>
-      <a routerLink="/anuncios/novo"><span class="atalho-icone"><app-icone nome="usuario" /></span><div><strong>Quero divulgar meu trabalho</strong><span>Crie seu anúncio e seja encontrado</span></div><span aria-hidden="true">↗</span></a>
-    </nav>
     @if (vitrine().dados; as colecoes) {
-      <app-colecao-visual titulo="O que você precisa hoje?" [itens]="colecoes.servicos" formato="circulo" />
+      <app-colecao-visual titulo="Categorias" [itens]="colecoes.servicos" formato="circulo" />
     }
   }
 
@@ -41,7 +33,7 @@
         <a mat-button routerLink="/anuncios">Limpar filtros</a>
       }
     </div>
-    <p class="introducao-lista">{{ temFiltro() ? 'Compare as ofertas e conheça o perfil de quem anuncia.' : 'Serviços, aulas e trocas reunidos em um só lugar.' }}</p>
+    @if (temFiltro()) { <p class="introducao-lista">Compare as ofertas e conheça o perfil de quem anuncia.</p> }
     @if (temExemplos()) {
       <p class="nota-demo">Os cartões marcados como “Exemplo” são ilustrativos e não estão disponíveis para contratação.</p>
     }
@@ -91,13 +83,37 @@
     </form>
     </details>
     @if (erroFiltro()) { <p class="erro-filtro" role="alert">{{ erroFiltro() }}</p> }
-    <div class="barra-lista">
-      <p class="sessao">
-        {{ estado().dados.totalItens }} anúncio(s) encontrado(s).
-        <a routerLink="/anuncios/novo">Criar anúncio</a>
-        <span aria-hidden="true"> · </span>
-        <a routerLink="/profissionais">Encontrar profissionais</a>
-      </p>
+    <p class="contagem" aria-live="polite">{{ estado().dados.totalItens }} {{ estado().dados.totalItens === 1 ? 'anúncio' : 'anúncios' }}</p>
+    @if (estado().carregando) {
+      <p class="vazio" role="status">Carregando anúncios...</p>
+    } @else if (estado().erro) {
+      <div class="vazio" role="alert">
+        <h3>Não foi possível carregar os anúncios.</h3>
+        <p>Verifique a conexão e tente novamente.</p>
+        <button mat-stroked-button type="button" data-testid="recarregar" (click)="recarregar()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (visiveis().length) {
+      @if (temFiltro()) {
+        <div class="vitrine-anuncios">
+          @for (anuncio of visiveis(); track anuncio.id) { <app-anuncio-card [anuncio]="anuncio" /> }
+        </div>
+      } @else {
+        @for (secao of secoes(); track secao.modalidade) {
+          <section class="prateleira" [attr.aria-label]="secao.titulo">
+            <div class="cabecalho-prateleira"><div><h3>{{ secao.titulo }}</h3><p>{{ secao.descricao }}</p></div>
+              <a routerLink="/anuncios" [queryParams]="{ modalidade: secao.modalidade }">Ver todas <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="vitrine-anuncios">
+              @for (anuncio of secao.itens; track anuncio.id) { <app-anuncio-card [anuncio]="anuncio" /> }
+            </div>
+          </section>
+        }
+      }
+    }
+    @if (!estado().carregando && !estado().erro && totalPaginas() > 1) {
+      <div class="rodape-lista">
       <nav class="paginacao" aria-label="Paginação de anúncios">
         <button
           type="button"
@@ -127,35 +143,9 @@
           <app-icone nome="direita" />
         </button>
       </nav>
-    </div>
-    @if (estado().carregando) {
-      <p class="vazio" role="status">Carregando anúncios...</p>
-    } @else if (estado().erro) {
-      <div class="vazio" role="alert">
-        <h3>Não foi possível carregar os anúncios.</h3>
-        <p>Verifique a conexão e tente novamente.</p>
-        <button mat-stroked-button type="button" data-testid="recarregar" (click)="recarregar()">
-          Tentar novamente
-        </button>
       </div>
-    } @else if (visiveis().length) {
-      @if (temFiltro()) {
-        <div class="vitrine-anuncios">
-          @for (anuncio of visiveis(); track anuncio.id) { <app-anuncio-card [anuncio]="anuncio" /> }
-        </div>
-      } @else {
-        @for (secao of secoes(); track secao.modalidade) {
-          <section class="prateleira" [attr.aria-label]="secao.titulo">
-            <div class="cabecalho-prateleira"><div><h3>{{ secao.titulo }}</h3><p>{{ secao.descricao }}</p></div>
-              <a routerLink="/anuncios" [queryParams]="{ modalidade: secao.modalidade }">Ver todas <span aria-hidden="true">→</span></a>
-            </div>
-            <div class="vitrine-anuncios">
-              @for (anuncio of secao.itens; track anuncio.id) { <app-anuncio-card [anuncio]="anuncio" /> }
-            </div>
-          </section>
-        }
-      }
-    } @else {
+    }
+    @if (!estado().carregando && !estado().erro && !visiveis().length) {
       <div class="vazio" role="status">
         <app-icone nome="busca" />
         <h3>Nenhum resultado encontrado</h3>
@@ -166,13 +156,8 @@
   </section>
   @if (!temFiltro()) {
     <section class="convite" aria-labelledby="convite-titulo">
-      <div><span class="sobretitulo">MOSTRE O QUE VOCÊ FAZ</span><h2 id="convite-titulo">Seu trabalho merece ser visto.</h2><p>Reúna suas ofertas, publique fotos dos seus projetos e construa seu perfil profissional.</p></div>
-      <a class="acao-principal" routerLink="/anuncios/novo">Criar meu anúncio <span aria-hidden="true">↗</span></a>
-    </section>
-    <section class="como-funciona" aria-label="Como funciona o SkillSwap">
-      <div><span>01</span><h3>Encontre seu talento</h3><p>Busque pelo serviço ou pela habilidade que você precisa.</p></div>
-      <div><span>02</span><h3>Conheça quem faz</h3><p>Explore o perfil, as publicações e as avaliações disponíveis.</p></div>
-      <div><span>03</span><h3>Combine os detalhes</h3><p>Envie uma proposta e organize a negociação pela plataforma.</p></div>
+      <div><h2 id="convite-titulo">Seu trabalho merece ser visto.</h2><p>Crie seu anúncio, publique fotos dos seus trabalhos e seja encontrado por clientes da sua região.</p></div>
+      <a class="acao-principal" routerLink="/anuncios/novo">Criar meu anúncio</a>
     </section>
   }
 </div>

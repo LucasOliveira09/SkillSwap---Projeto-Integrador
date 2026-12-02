@@ -40,6 +40,7 @@
       <button mat-button (click)="menu.close(); abrirConta()">Minha conta</button>
       @if (moderador()) {
         <a mat-button routerLink="/moderacao/denuncias" (click)="menu.close()">Moderação</a>
+        <a mat-button routerLink="/moderacao/patrocinios" (click)="menu.close()">Destaques pagos</a>
       }
       <button
         mat-button

@@ -22,6 +22,7 @@ public interface AnuncioRepository extends JpaRepository<Anuncio, Long> {
                  + (select count(*) from mensagens where anuncio_contexto_id = :id)
                  + (select count(*) from publicacoes_portfolio where anuncio_id = :id)
                  + (select count(*) from comentarios_anuncio where anuncio_id = :id)
+                 + (select count(*) from patrocinios where anuncio_id = :id and status = 'ATIVO')
             """, nativeQuery = true)
     long contarVinculos(@Param("id") Long id);
 
@@ -67,7 +68,7 @@ public interface AnuncioRepository extends JpaRepository<Anuncio, Long> {
     java.util.List<Anuncio> findTop100ByTextoBuscaIsNull();
 
     @EntityGraph(attributePaths = {"usuario"})
-    @Query("SELECT a FROM Anuncio a WHERE a.status = :status AND a.usuario.perfilPublico = true " +
+    @Query(value = "SELECT a FROM Anuncio a WHERE a.status = :status AND a.usuario.perfilPublico = true " +
            "AND (:categoria IS NULL OR a.categoria = :categoria) " +
            "AND (:cidade IS NULL OR LOWER(a.cidade) LIKE LOWER(CONCAT('%', :cidade, '%'))) " +
            "AND (:modalidade IS NULL OR a.modalidade = :modalidade) " +
@@ -77,13 +78,25 @@ public interface AnuncioRepository extends JpaRepository<Anuncio, Long> {
            "(select d.id from DisponibilidadeAnuncio d where d.anuncio = a " +
            "and (:diaSemana IS NULL OR d.diaSemana = :diaSemana) " +
            "and (:periodo IS NULL OR d.periodo = :periodo))) " +
-           "AND a.textoBusca LIKE :busca ESCAPE '!'")
+           "AND a.textoBusca LIKE :busca ESCAPE '!' " +
+           "ORDER BY CASE WHEN a.destaqueAte IS NOT NULL AND a.destaqueAte > :agora THEN 0 ELSE 1 END, a.criadoEm DESC, a.id DESC",
+           countQuery = "SELECT count(a) FROM Anuncio a WHERE a.status = :status AND a.usuario.perfilPublico = true " +
+           "AND (:categoria IS NULL OR a.categoria = :categoria) " +
+           "AND (:cidade IS NULL OR LOWER(a.cidade) LIKE LOWER(CONCAT('%', :cidade, '%'))) " +
+           "AND (:modalidade IS NULL OR a.modalidade = :modalidade) " +
+           "AND (:precoMinimo IS NULL OR (a.preco IS NOT NULL AND a.preco >= :precoMinimo)) " +
+           "AND (:precoMaximo IS NULL OR (a.preco IS NOT NULL AND a.preco <= :precoMaximo)) " +
+           "AND ((:diaSemana IS NULL AND :periodo IS NULL) OR EXISTS " +
+           "(select d.id from DisponibilidadeAnuncio d where d.anuncio = a " +
+           "and (:diaSemana IS NULL OR d.diaSemana = :diaSemana) " +
+           "and (:periodo IS NULL OR d.periodo = :periodo))) " +
+           "AND a.textoBusca LIKE :busca ESCAPE '!' AND (:agora IS NOT NULL)")
     Page<Anuncio> pesquisar(@Param("status") StatusAnuncio status,
         @Param("categoria") CategoriaAnuncio categoria, @Param("cidade") String cidade,
         @Param("modalidade") ModalidadeAnuncio modalidade,
         @Param("precoMinimo") BigDecimal precoMinimo, @Param("precoMaximo") BigDecimal precoMaximo,
         @Param("diaSemana") DiaSemana diaSemana, @Param("periodo") PeriodoDia periodo,
-        @Param("busca") String busca, Pageable pageable);
+        @Param("busca") String busca, @Param("agora") java.time.LocalDateTime agora, Pageable pageable);
 
     @Query("""
             select new com.skillswap.api.domain.anuncio.dto.ResumoOfertaProfissionalDTO(

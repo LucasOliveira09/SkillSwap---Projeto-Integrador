@@ -21,5 +21,6 @@ public record AnuncioResponseDTO(
         String categoriaRotulo, String imagem, String unidade, String autor,
         String avatar, Integer estrelas, boolean exemplo,
         Double mediaAvaliacoesAnuncio, long quantidadeAvaliacoesAnuncio,
-        List<DisponibilidadeAnuncioDTO> disponibilidades
+        List<DisponibilidadeAnuncioDTO> disponibilidades,
+        boolean patrocinado
 ) {}

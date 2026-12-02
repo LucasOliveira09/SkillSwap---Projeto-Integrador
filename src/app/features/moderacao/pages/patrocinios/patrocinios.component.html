@@ -1,0 +1,49 @@
+<section class="pagina-moderacao" aria-labelledby="titulo-patrocinios">
+  <a class="voltar" routerLink="/moderacao/denuncias">← Moderação de conteúdo</a>
+  <header>
+    <p class="sobretitulo">Monetização</p>
+    <h1 id="titulo-patrocinios">Destaques pagos</h1>
+    <p>Confirme o pagamento para o anúncio aparecer primeiro na busca, com o selo “Patrocinado”, durante o período do plano.</p>
+  </header>
+
+  @if (semAcesso()) {
+    <p class="estado" role="alert">Esta área é restrita à equipe SkillSwap.</p>
+  } @else {
+    <nav class="filtros" aria-label="Filtrar pedidos de destaque">
+      @for (filtro of filtros; track filtro.valor) {
+        <button mat-stroked-button type="button" [class.ativo]="status() === filtro.valor" (click)="filtrar(filtro.valor)">{{ filtro.rotulo }}</button>
+      }
+    </nav>
+    @if (erro()) { <p class="erro" role="alert">{{ erro() }} <button mat-button type="button" (click)="carregar()">Tentar novamente</button></p> }
+    @if (carregando()) {
+      <p class="estado" role="status">Carregando pedidos...</p>
+    } @else if (!pedidos().length) {
+      <p class="estado">Não há pedidos neste filtro.</p>
+    } @else {
+      <div class="lista" role="list" aria-label="Pedidos de destaque">
+        @for (pedido of pedidos(); track pedido.id) {
+          <article class="pedido" role="listitem">
+            <div class="pedido-dados">
+              <a [routerLink]="['/anuncios', pedido.anuncioId]"><strong>{{ pedido.anuncioTitulo }}</strong></a>
+              <span>{{ pedido.usuarioNome }} · pedido em {{ pedido.criadoEm | date: 'd MMM yyyy, HH:mm' : '' : 'pt-BR' }}</span>
+              @if (pedido.fimEm) {
+                <span>Destaque de {{ pedido.inicioEm | date: 'dd/MM HH:mm' }} até {{ pedido.fimEm | date: 'dd/MM HH:mm' }}{{ pedido.vigente ? ' (no ar)' : '' }}</span>
+              }
+            </div>
+            <div class="pedido-valor">
+              <strong>{{ pedido.valor | currency: 'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
+              <span>{{ pedido.planoRotulo }}</span>
+            </div>
+            @if (pedido.status === 'AGUARDANDO_PAGAMENTO') {
+              <div class="pedido-acoes">
+                <button mat-flat-button color="primary" type="button" [disabled]="decidindoId() !== null"
+                  (click)="decidir(pedido, 'CONFIRMAR_PAGAMENTO')">Confirmar pagamento</button>
+                <button mat-button type="button" [disabled]="decidindoId() !== null" (click)="decidir(pedido, 'RECUSAR')">Recusar</button>
+              </div>
+            }
+          </article>
+        }
+      </div>
+    }
+  }
+</section>

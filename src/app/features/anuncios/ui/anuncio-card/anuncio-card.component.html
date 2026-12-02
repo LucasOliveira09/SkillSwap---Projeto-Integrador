@@ -1,4 +1,4 @@
-<mat-card class="anuncio-card" [attr.data-origem]="anuncio().exemplo ? 'exemplo' : 'sessao'">
+<mat-card class="anuncio-card" [class.patrocinado]="anuncio().patrocinado" [attr.data-origem]="anuncio().exemplo ? 'exemplo' : 'sessao'">
   <a
     [routerLink]="['/anuncios', anuncio().id]"
     class="foto-link"
@@ -13,7 +13,11 @@
         <div class="sem-foto"><app-icone nome="troca" /><span>{{ anuncio().imagem ? 'Imagem indisponível' : 'Seu anúncio' }}</span></div>
       }
       <span class="categoria">{{ anuncio().categoria }}</span>
-      <span class="origem">{{ anuncio().exemplo ? 'Exemplo' : 'Cadastrado' }}</span>
+      @if (anuncio().exemplo) {
+        <span class="origem">Exemplo</span>
+      } @else if (anuncio().patrocinado) {
+        <span class="origem selo-patrocinado" title="Anúncio com destaque pago na busca">Patrocinado</span>
+      }
     </div>
   </a>
   <div class="corpo">

@@ -171,3 +171,32 @@
 .titulo-secao { font-size: 22px; font-weight: 600; letter-spacing: -.4px; }
 .paginacao .numero-pagina { width: 34px; height: 34px; border-radius: 7px; font: inherit; font-size: 12px; }
 .paginacao .numero-pagina.ativo { color: white; background: #28568b; }
+
+/* Início mais limpo (02/12/2026): hero direto, sem cartões de atalho; contagem discreta e paginação no fim da lista. */
+.inicio-topo { background: linear-gradient(180deg, #eaf0f5, #f5f7fa); border-bottom: 0; }
+.hero { grid-template-columns: 1.2fr 1fr; gap: 48px; padding-block: 40px 32px; }
+.hero h1 { margin: 0 0 14px; }
+.hero-texto > p { font-size: 16px; line-height: 1.6; }
+.hero-acoes { gap: 8px 20px; margin-top: 24px; }
+.acao-principal { gap: 10px; font-size: 14px; }
+.acao-secundaria { font-size: 14px; }
+.hero-visual { padding: 0; }
+.hero-visual::before { display: none; }
+.hero-visual img { height: 260px; border-radius: 20px; box-shadow: 0 18px 40px #17365f26; }
+.catalogo > app-colecao-visual { margin-top: 8px; }
+.contagem { margin: 0 0 16px; color: var(--ss-muted); font-size: 13px; }
+.rodape-lista { display: flex; justify-content: center; margin: 8px 0 24px; }
+.paginacao { display: flex; align-items: center; gap: 6px; }
+.paginacao > button:not(.numero-pagina) { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--ss-line); border-radius: 7px; background: #fff; color: var(--ss-blue); }
+.paginacao .numero-pagina { border: 1px solid var(--ss-line); background: #fff; }
+.convite { margin: 24px 0 32px; padding: 28px 32px; background: linear-gradient(120deg, #173a68, #1f6f7a); border: 0; border-radius: 16px; color: #fff; }
+.convite h2 { margin: 0 0 6px; color: #fff; }
+.convite p { color: #dbe7f3; }
+.convite .acao-principal { background: #8ac83e; color: #10284a; }
+.convite .acao-principal:hover { background: #9fd65a; }
+@media (max-width: 600px) {
+  .hero { padding-block: 24px; }
+  .hero-visual { margin: 0; max-width: none; }
+  .hero-visual img { height: 170px; }
+  .convite { padding: 22px; }
+}

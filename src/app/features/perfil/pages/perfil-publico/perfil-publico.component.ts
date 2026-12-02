@@ -32,6 +32,11 @@ interface EstadoPerfil {
   seguidores: EstadoSeguindo | null;
 }
 
+/** Item do feed: publicações do portfólio intercaladas com os anúncios do profissional. */
+export type ItemFeed =
+  | { tipo: 'publicacao'; chave: string; publicacao: PublicacaoPortfolio }
+  | { tipo: 'oferta'; chave: string; oferta: AnuncioApi };
+
 const estadoInicial: EstadoPerfil = {
   carregando: true,
   erro: false,
@@ -153,6 +158,41 @@ export class PerfilPublicoComponent {
   protected readonly totalSeguidores = computed(() =>
     this.seguidores()?.totalSeguidores ?? this.perfil()?.totalSeguidores ?? null,
   );
+
+  /** Um anúncio a cada duas publicações, só na primeira página, sem repetir anúncios. */
+  protected readonly feed = computed<ItemFeed[]>(() => {
+    const ofertas = this.estado().paginaPublicacoes === 0 ? this.ofertas() : [];
+    const itens: ItemFeed[] = [];
+    let proxima = 0;
+    this.publicacoes().forEach((publicacao, indice) => {
+      itens.push({ tipo: 'publicacao', chave: 'p' + publicacao.id, publicacao });
+      if (indice % 2 === 1 && proxima < ofertas.length) {
+        const oferta = ofertas[proxima++];
+        itens.push({ tipo: 'oferta', chave: 'o' + oferta.id, oferta });
+      }
+    });
+    return itens;
+  });
+
+  protected readonly especialidades = computed(() =>
+    (this.perfil()?.especialidades ?? '').split(/[,;\n]/).map(item => item.trim()).filter(Boolean).slice(0, 12),
+  );
+
+  protected readonly habilidadesProcuradas = computed(() => [
+    ...new Set(this.ofertas().filter(o => o.modalidade === 'troca' && o.habilidadeDesejada)
+      .map(o => o.habilidadeDesejada!.trim())),
+  ]);
+
+  protected partesLegenda(legenda: string | null): { texto: string; tags: string[] } {
+    const valor = legenda ?? '';
+    const tags = [...new Set(valor.match(/#[\p{L}\p{N}_]+/gu) ?? [])];
+    return { texto: valor.replace(/#[\p{L}\p{N}_]+/gu, '').replace(/[ \t]{2,}/g, ' ').trim(), tags };
+  }
+
+  protected iniciais(nome: string | null | undefined): string {
+    const partes = (nome ?? '').trim().split(/\s+/).filter(Boolean);
+    return ((partes[0]?.[0] ?? '') + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase() || '?';
+  }
 
   protected alternarSeguimento(): void {
     const perfil = this.perfil();

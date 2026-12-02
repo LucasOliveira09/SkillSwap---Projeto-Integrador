@@ -37,7 +37,8 @@ public class AnuncioController {
             @RequestParam(defaultValue = "") @Size(max = 100) String busca,
             @RequestParam(defaultValue = "0") @Min(0) @Max(1000000) int pagina,
             @RequestParam(defaultValue = "5") @Min(1) @Max(50) int tamanho) {
-        var pageable = PageRequest.of(pagina,tamanho, Sort.by(Sort.Direction.DESC,"criadoEm","id"));
+        // A ordem (patrocinados primeiro, depois os mais recentes) é definida na consulta.
+        var pageable = PageRequest.of(pagina, tamanho);
         return ResponseEntity.ok(PaginaDTO.de(anuncioService.pesquisar(
                 categoria, cidade, modalidade, precoMinimo, precoMaximo, diaSemana, periodo, busca, pageable)));
     }

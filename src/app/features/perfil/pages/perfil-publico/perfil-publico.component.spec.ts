@@ -79,7 +79,7 @@ describe('PerfilPublicoComponent', () => {
     expect(harness.routeNativeElement?.textContent).not.toContain('Conversar');
     expect(harness.routeNativeElement?.querySelector('a[href="/meu-perfil"]')).not.toBeNull();
     expect(harness.routeNativeElement?.querySelector('button[aria-label="Compartilhar perfil"]')).not.toBeNull();
-    expect(harness.routeNativeElement?.textContent).toContain('Ver serviços disponíveis');
+    expect(harness.routeNativeElement?.textContent).toContain('Publicar meu primeiro trabalho');
 
     const copiar = jasmine.createSpy('writeText').and.rejectWith(new Error('indisponível'));
     spyOnProperty(navigator, 'clipboard', 'get').and.returnValue({ writeText: copiar } as unknown as Clipboard);

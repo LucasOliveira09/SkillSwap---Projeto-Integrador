@@ -184,7 +184,7 @@ public class AnuncioService {
         return mapearPaginaComAvaliacoes(anuncioRepository.pesquisar(
                 StatusAnuncio.ATIVO, filtro, cidade, modalidadeFiltro, precoMinimo, precoMaximo,
                 diaSemana, periodo,
-                "%" + literal + "%", pageable));
+                "%" + literal + "%", java.time.LocalDateTime.now(), pageable));
     }
 
     public AnuncioResponseDTO toResponseDTO(Anuncio a) {
@@ -216,7 +216,8 @@ public class AnuncioService {
                 a.getAvatar(), a.getEstrelas(), a.isExemplo(),
                 resumo == null ? null : resumo.media(),
                 resumo == null ? 0L : resumo.quantidade(),
-                disponibilidades
+                disponibilidades,
+                a.patrocinadoEm(java.time.LocalDateTime.now())
         );
     }
 

@@ -115,6 +115,21 @@ Legenda: 🔓 público · 🔑 autenticado (USER) · 🛡️ ADMIN.
 | PUT / DELETE | `/api/perfis/{id}/seguidores/me` | 🔑 | Seguir e deixar de seguir |
 | GET | `/api/perfis/{id}`, `/anuncios`, `/publicacoes`, `/experiencias`, `/certificacoes` | 🔓 | Perfil público |
 
+### Destaque pago na busca (patrocínio)
+
+Profissionais pagam para que um anúncio apareça **antes dos demais** na busca (`GET /api/anuncios`), com o selo "Patrocinado" (`patrocinado: true` na resposta). Enquanto não há gateway de pagamento, o pedido fica aguardando até a equipe confirmar o pagamento; o período começa na confirmação (ou no fim do destaque vigente, em renovações).
+
+| Método | Caminho | Acesso | Descrição |
+| --- | --- | --- | --- |
+| GET | `/api/patrocinios/planos` | 🔑 | Planos: 7 dias (R$ 19,90), 15 dias (R$ 34,90), 30 dias (R$ 59,90) |
+| POST | `/api/anuncios/{id}/patrocinios` | 🔑 dono | `{"plano":"SEMANA"}` cria pedido `AGUARDANDO_PAGAMENTO` (201); 403 para outra conta; 409 se anúncio pausado ou já houver pedido aguardando |
+| GET | `/api/patrocinios` | 🔑 | Pedidos da conta, com `vigente` e o período |
+| DELETE | `/api/patrocinios/{id}` | 🔑 dono | Cancela pedido aguardando pagamento (204); 409 depois da decisão |
+| GET | `/api/moderacao/patrocinios?status=` | ADMIN | Fila de pedidos por status |
+| PATCH | `/api/moderacao/patrocinios/{id}` | ADMIN | `{"acao":"CONFIRMAR_PAGAMENTO"}` ativa o destaque; `"RECUSAR"` recusa; 409 se já decidido |
+
+Anúncio com destaque pago confirmado não pode ser excluído (409), só pausado: o pagamento faz parte do histórico. Testes: `PatrocinioAnuncioTest`.
+
 ### Notificações
 
 | Método | Caminho | Acesso | Descrição |

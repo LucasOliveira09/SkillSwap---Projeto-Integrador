@@ -39,6 +39,15 @@
 .categoria {
   left: 10px;
 }
+.anuncio-card.patrocinado {
+  border-color: #e7b416;
+  box-shadow: 0 0 0 1px #e7b41633, 0 6px 16px #b7860b1f;
+}
+.selo-patrocinado {
+  background: #ffd23f !important;
+  color: #4a3600 !important;
+  letter-spacing: .02em;
+}
 .origem {
   right: 8px;
   background: #fff;
