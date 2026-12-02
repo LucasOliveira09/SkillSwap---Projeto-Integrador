@@ -29,6 +29,15 @@ public class ComentarioAnuncioService {
                 .map(comentario -> toDto(comentario, usuarioId, anuncio.getUsuario().getId()));
     }
 
+    @Transactional(readOnly = true)
+    public ComentarioAnuncioDTO buscar(Long anuncioId, Long comentarioId, String email) {
+        Anuncio anuncio = anuncioPublico(anuncioId);
+        Long usuarioId = email == null ? null : usuarios.findByEmail(email).getId();
+        var comentario = comentarios.findByIdAndAnuncioIdAndModeradaOcultaFalse(comentarioId, anuncioId)
+                .orElseThrow(() -> new NaoEncontradoException("Comentário não encontrado"));
+        return toDto(comentario, usuarioId, anuncio.getUsuario().getId());
+    }
+
     @Transactional
     public ComentarioAnuncioDTO criar(Long anuncioId, ComentarioAnuncioRequestDTO dto, String email) {
         if (email == null) throw new NaoAutorizadoException("Entre na sua conta para comentar");
@@ -48,15 +57,6 @@ public class ComentarioAnuncioService {
         var comentario = comentarios.saveAndFlush(ComentarioAnuncio.builder()
                 .anuncio(anuncio).autor(autor).respostaA(respostaA).conteudo(dto.conteudo().strip()).build());
         return toDto(comentario, autor.getId(), anuncio.getUsuario().getId());
-    }
-
-    @Transactional(readOnly = true)
-    public ComentarioAnuncioDTO buscar(Long anuncioId, Long comentarioId, String email) {
-        Anuncio anuncio = anuncioPublico(anuncioId);
-        Long usuarioId = email == null ? null : usuarios.findByEmail(email).getId();
-        return comentarios.findByIdAndAnuncioIdAndModeradaOcultaFalse(comentarioId, anuncioId)
-                .map(comentario -> toDto(comentario, usuarioId, anuncio.getUsuario().getId()))
-                .orElseThrow(() -> new NaoEncontradoException("Comentário não encontrado"));
     }
 
     @Transactional

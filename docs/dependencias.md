@@ -11,3 +11,9 @@ Depois, `npm ci` instalou o lockfile atualizado com scripts bloqueados. `npm aud
 O alerta registrado anteriormente para `braces <=3.0.3` foi retirado do banco de advisories do GitHub em 23/10/2026 por não ser considerado praticamente explorável. A versão transitiva continua em 3.0.3 e o lockfile não aplica override; a auditoria atual não reporta vulnerabilidade para ela. Consulte a [advisory retirada GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm).
 
 Repetir as auditorias antes de cada promoção. Atualizações futuras devem ser revistas pelo diff do lockfile e testadas sem forçar downgrades ou cruzar versões principais.
+
+## Auditoria e regressão em 23/11/2026
+
+`npm ci` preservou o lockfile e o bloqueio de scripts. `npm audit --json` reportou **19 avisos (18 moderados e 1 alto)** na árvore de desenvolvimento; `npm audit --omit=dev --json` retornou **zero**. O resultado de outubro acima é histórico, não representa a consulta atual. Nenhum `audit fix`, override ou atualização forçada foi aplicado nesta auditoria de backend.
+
+Typecheck, build e 136 testes Angular em Chrome Headless 158 passaram. O ambiente disponível usa Node 26.13.0/npm 12.2.1 e emitiu `EBADENGINE`: as faixas aceitas continuam as de `package.json`. Reproduzir com Node 20.19+, 22.12+ ou 24.x; não ampliar a faixa para esconder a incompatibilidade. Revisar os avisos das ferramentas antes de uma promoção, sem confundir dependências de desenvolvimento com o bundle de produção.

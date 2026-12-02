@@ -1,9 +1,11 @@
 // Gera postman/projeto-integrador.postman_collection.json executando cada requisição
-// contra uma API real (MySQL) e salvando a resposta obtida (equivalente ao "Save Response").
+// contra uma API real (MySQL) e salvando a resposta obtida. O Save Response
+// manual no Postman continua necessário quando exigido como evidência pelo professor.
 //
 // Uso: node postman/gerar-colecao.mjs http://127.0.0.1:8080 postman/projeto-integrador.postman_collection.json
 // A API precisa estar com DEMO_USERS_ENABLED=true (contas de teste) e banco vazio ou de teste.
 import { writeFileSync } from 'node:fs';
+import { complementarColecao } from './complementar-colecao.mjs';
 
 const BASE = process.argv[2] ?? 'http://127.0.0.1:8080';
 const SAIDA = process.argv[3] ?? 'postman/projeto-integrador.postman_collection.json';
@@ -255,9 +257,13 @@ await req(F, '4. Profissional aceita a proposta (gera acordo) → 200', { metodo
 await req(F, 'Aceitar proposta já aceita → 409', { metodo: 'PATCH', url: '/api/propostas/{{propostaId}}/aceitar',
   auth: PROF, esperado: 409 });
 const acordos = await req(F, '5. Listar meus acordos → 200', { url: '/api/acordos/meus', auth: CLI, esperado: 200 });
-if (Array.isArray(acordos) && acordos[0]) vars.acordoId = acordos[0].id;
+const acordoCriado = Array.isArray(acordos) ? acordos.find(a => a.propostaId === Number(vars.propostaId)) : null;
+if (acordoCriado) vars.acordoId = acordoCriado.id;
+else throw new Error('O acordo da proposta criada não foi localizado.');
 pastas.get(F).at(-1).event = [{ listen: 'test', script: { type: 'text/javascript',
-  exec: ["pm.collectionVariables.set('acordoId', pm.response.json()[0].id);"] } }];
+  exec: ["const acordo = pm.response.json().find(a => a.propostaId === Number(pm.collectionVariables.get('propostaId')));",
+    "pm.test('Acordo da proposta criada', () => pm.expect(acordo).to.exist);",
+    "if (acordo) pm.collectionVariables.set('acordoId', acordo.id);"] } }];
 await req(F, 'Avaliar antes da conclusão → 409', { metodo: 'POST', url: '/api/acordos/{{acordoId}}/avaliacoes', auth: CLI,
   esperado: 409, corpo: { nota: 5, notaAnuncio: 5, depoimento: 'Ainda não concluído.' } });
 await req(F, '6. Profissional confirma a conclusão → 200', { metodo: 'PATCH', url: '/api/acordos/{{acordoId}}/concluir',
@@ -318,8 +324,9 @@ await req(O, 'Descartar denúncia (ADMIN) → 200', { metodo: 'PATCH', url: '/ap
 await req(O, 'Decidir denúncia já analisada → 409', { metodo: 'PATCH', url: '/api/moderacao/denuncias/{{denunciaId}}',
   auth: ADM, esperado: 409, corpo: { acao: 'DESCARTAR' } });
 
-// ---------------------------------------------------------------- 10. Edição e exclusão na negociação
-const X = '10 - CRUD completo: editar e excluir proposta, mensagem, conversa, avaliação, contestação, denúncia e notificação';
+// ---------------------------------------------------------------- 11. Edição e exclusão na negociação
+// A pasta 10 (portfólio) é acrescentada por complementar-colecao.mjs.
+const X = '11 - CRUD completo: editar e excluir proposta, mensagem, conversa, avaliação, contestação, denúncia e notificação';
 await req(X, 'Criar anúncio para nova negociação → 201', { metodo: 'POST', url: '/api/anuncios', auth: PROF, esperado: 201,
   corpo: { ...anuncioBase, titulo: 'Aulas de canto para iniciantes', preco: 90.0 }, captura: { anuncio2Id: 'id' } });
 await req(X, 'Enviar proposta à vista → 201', { metodo: 'POST', url: '/api/conversas/{{conversaId}}/propostas', auth: CLI,
@@ -382,7 +389,6 @@ await req(X, 'Excluir a própria avaliação → 204', { metodo: 'DELETE', url: 
 await req(X, 'Consultar avaliação excluída → 404', { url: '/api/acordos/{{acordoId}}/avaliacoes/{{avaliacaoId}}', auth: CLI,
   esperado: 404 });
 
-await req(X, 'Consultar comentário por id → 200', { url: '/api/anuncios/{{anuncioId}}/comentarios/{{comentarioId}}', esperado: 200 });
 await req(X, 'Listar minhas denúncias → 200', { url: '/api/denuncias', auth: PROF, esperado: 200 });
 await req(X, 'Editar denúncia já analisada → 409', { metodo: 'PUT', url: '/api/denuncias/{{denunciaId}}', auth: PROF,
   esperado: 409, corpo: { motivo: 'OUTRO' } });
@@ -413,7 +419,8 @@ const colecao = {
     name: 'SkillSwap - Projeto Integrador (API REST)',
     description: [
       'Coleção da API REST do SkillSwap (Spring Boot + MySQL).',
-      'Cada requisição tem a resposta real salva (Save Response), obtida em ' + new Date().toISOString().slice(0, 10) + '.',
+      'As requisições executadas pelo gerador têm respostas reais capturadas por script em ' + new Date().toISOString().slice(0, 10) + '.',
+      'Os complementos sem resposta aguardam execução. O Save Response manual deve ser demonstrado no Postman.',
       'Autenticação: HTTP Basic com as contas de teste criadas por DEMO_USERS_ENABLED=true',
       '(ADMIN: {{adminEmail}}; USER: {{profissionalEmail}} e {{clienteEmail}}). Senhas exclusivas de teste.',
       'Execute as pastas em ordem: os scripts de teste guardam os IDs criados nas variáveis da coleção.',
@@ -424,8 +431,11 @@ const colecao = {
   item: [...pastas.entries()].map(([name, item]) => ({ name, item })),
   variable: variaveisFinais,
 };
+complementarColecao(colecao);
+// Mantém as pastas na ordem numérica (01, 02, ..., 10, 11) depois do complemento.
+colecao.item.sort((a, b) => parseInt(a.name, 10) - parseInt(b.name, 10));
 writeFileSync(SAIDA, JSON.stringify(colecao, null, 2) + '\n');
-console.log(`\nColeção gravada em ${SAIDA} com ${[...pastas.values()].flat().length} requisições.`);
+console.log(`\nColeção gravada em ${SAIDA} com ${colecao.item.flatMap(p => p.item).length} requisições.`);
 if (divergencias.length) {
   console.log('\nDIVERGÊNCIAS:');
   divergencias.forEach((d) => console.log(' - ' + d));

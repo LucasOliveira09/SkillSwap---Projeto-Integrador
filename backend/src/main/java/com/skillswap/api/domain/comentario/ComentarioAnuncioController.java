@@ -36,11 +36,11 @@ public class ComentarioAnuncioController {
     }
 
     @GetMapping("/{comentarioId}")
-    public ResponseEntity<ComentarioAnuncioDTO> buscar(@PathVariable @Positive Long anuncioId,
+    public ComentarioAnuncioDTO buscar(@PathVariable @Positive Long anuncioId,
             @PathVariable @Positive Long comentarioId, Authentication authentication) {
         String email = authentication == null || authentication instanceof AnonymousAuthenticationToken
                 ? null : (String) authentication.getPrincipal();
-        return ResponseEntity.ok(service.buscar(anuncioId, comentarioId, email));
+        return service.buscar(anuncioId, comentarioId, email);
     }
 
     @PostMapping

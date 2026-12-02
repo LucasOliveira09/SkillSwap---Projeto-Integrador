@@ -2,6 +2,8 @@
 
 **Estado:** aprovado pelo usuário em 26/10/2026; implementação em andamento. Pagamentos ficam para fase posterior.
 
+**Auditoria acadêmica de 23/11/2026:** acrescentados GETs individuais de experiências, certificações e comentários de anúncio/publicação; 115 testes Java aprovados e 1 MySQL ignorado, 136 testes Angular, build e tipos aprovados. Modelo das 23 entidades e matriz CRUD entregues. A coleção preserva 83 respostas e tem 92 requisições; 9 novas respostas/Save Response manual e revalidação MySQL isolada permanecem pendentes. Evidências e comandos em [requisitos da entrega](../docs/requisitos-entrega.md); limitações de histórico em [auditoria CRUD](../docs/auditoria-crud.md). Sem publicação, commit ou push nesta rodada, conforme solicitação atual.
+
 ## Visão
 
 Transformar o SkillSwap em uma plataforma local onde cada pessoa pode apresentar seu trabalho, ser descoberta como profissional, publicar serviços/aulas, negociar com clientes e construir reputação com base em trabalhos concluídos. A experiência combina a apresentação e o portfólio de uma rede profissional com a descoberta, os anúncios e a negociação de um marketplace.
