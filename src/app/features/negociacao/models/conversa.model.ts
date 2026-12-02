@@ -10,7 +10,7 @@ export interface MensagemConversa {
   cidade: string | null;
   modalidade: 'VENDA' | 'TROCA' | null;
   preco: number | null;
-  remetenteId: number;
+  remetenteId: string;
   remetenteNome: string;
   conteudo: string;
   enviadoEm: string;
@@ -19,7 +19,7 @@ export interface MensagemConversa {
 
 export interface PropostaMensagem {
   id: number;
-  proponenteId: number;
+  proponenteId: string;
   status: import('./negociacao.model').StatusProposta;
   servico: string | null;
   escopo: string | null;
@@ -32,7 +32,7 @@ export interface PropostaMensagem {
 
 export interface Conversa {
   id: number;
-  outroParticipanteId: number;
+  outroParticipanteId: string;
   outroParticipanteNome: string;
   /** Nome de usuário do outro participante; nulo se o perfil não for público. */
   outroParticipanteNomeUsuario?: string | null;

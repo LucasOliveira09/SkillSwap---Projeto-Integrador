@@ -5,9 +5,9 @@ import java.time.LocalDateTime;
 public record AvaliacaoResponseDTO(
         Long id,
         Long acordoId,
-        Long avaliadorId,
+        String avaliadorId,
         String avaliadorNome,
-        Long avaliadoId,
+        String avaliadoId,
         String avaliadoNome,
         int nota,
         Integer notaAnuncio,

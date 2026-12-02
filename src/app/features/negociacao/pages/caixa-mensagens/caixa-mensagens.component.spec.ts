@@ -6,7 +6,7 @@ import { SessaoService } from '../../../conta/data-access/sessao.service';
 import { Conversa } from '../../models/conversa.model';
 
 const conversaPadrao = (id = 7, extras: Record<string, unknown> = {}) => ({
-  id, outroParticipanteId: 1, outroParticipanteNomeUsuario: 'ana', outroParticipanteNome: 'Ana', outroFotoUrl: null,
+  id, outroParticipanteId: '1', outroParticipanteNomeUsuario: 'ana', outroParticipanteNome: 'Ana', outroFotoUrl: null,
   anuncioId: 3, anuncioTitulo: 'Aula de violão', anuncioImagem: null, cidade: 'Ourinhos', modalidade: 'VENDA' as const,
   status: null, acordoId: null, acordoStatus: null, podeEnviar: true, naoLidas: 0,
   ultimaMensagem: null, criadoEm: '2026-10-26T10:00:00', atualizadaEm: '2026-10-26T10:00:00', ...extras,
@@ -29,22 +29,22 @@ describe('CaixaMensagensComponent', () => {
 
     const harness = await RouterTestingHarness.create('/mensagens?conversa=chat-7');
     http.expectOne('/api/perfil').flush({
-      id: 2, nome: 'Bruno', tituloProfissional: null, bio: null, cidade: null,
+      id: '2', nome: 'Bruno', tituloProfissional: null, bio: null, cidade: null,
       fotoUrl: null, capaUrl: null, especialidades: null,
       criadoEm: '2026-10-01T10:00:00', mediaNotas: null, quantidadeAvaliacoes: 0,
     });
     http.expectOne('/api/conversas?pagina=0&tamanho=20').flush({
       itens: [{
-        id: 7, outroParticipanteId: 1, outroParticipanteNomeUsuario: 'ana', outroParticipanteNome: 'Ana', outroFotoUrl: null,
+        id: 7, outroParticipanteId: '1', outroParticipanteNomeUsuario: 'ana', outroParticipanteNome: 'Ana', outroFotoUrl: null,
         anuncioId: 3, anuncioTitulo: 'Aula de violão',
         anuncioImagem: null, cidade: 'Ourinhos', modalidade: 'VENDA',
-        anuncianteId: 1, anuncianteNome: 'Ana', proponenteId: 2, proponenteNome: 'Bruno',
+        anuncianteId: '1', anuncianteNome: 'Ana', proponenteId: '2', proponenteNome: 'Bruno',
         status: null, acordoStatus: null, podeEnviar: true, acordoId: null, naoLidas: 0,
         ultimaMensagem: null, criadoEm: '2026-10-26T10:00:00', atualizadaEm: '2026-10-26T10:00:00',
       }], pagina: 0, tamanho: 20, totalItens: 1, totalPaginas: 1,
     });
     http.expectOne('/api/conversas/7/mensagens?pagina=0&tamanho=50').flush({
-      itens: [{ id: 9, conversaId: 7, remetenteId: 1, remetenteNome: 'Ana', conteudo: 'Olá, podemos combinar?', enviadoEm: '2026-10-27T11:00:00' }],
+      itens: [{ id: 9, conversaId: 7, remetenteId: '1', remetenteNome: 'Ana', conteudo: 'Olá, podemos combinar?', enviadoEm: '2026-10-27T11:00:00' }],
       pagina: 0, tamanho: 50, totalItens: 1, totalPaginas: 1,
     });
     http.expectOne('/api/conversas/7/leitura').flush(null);
@@ -60,9 +60,9 @@ describe('CaixaMensagensComponent', () => {
     const envio = http.expectOne('/api/conversas/7/mensagens');
     expect(envio.request.method).toBe('POST');
     expect(envio.request.body).toEqual({ conteudo: 'Confirmo para amanhã', anuncioId: 3 });
-    envio.flush({ id: 10, conversaId: 7, remetenteId: 2, remetenteNome: 'Bruno', conteudo: 'Confirmo para amanhã', enviadoEm: '2026-10-27T11:02:00' });
+    envio.flush({ id: 10, conversaId: 7, remetenteId: '2', remetenteNome: 'Bruno', conteudo: 'Confirmo para amanhã', enviadoEm: '2026-10-27T11:02:00' });
     http.expectOne('/api/conversas/7/mensagens?pagina=0&tamanho=50').flush({
-      itens: [{ id: 10, conversaId: 7, remetenteId: 2, remetenteNome: 'Bruno', conteudo: 'Confirmo para amanhã', enviadoEm: '2026-10-27T11:02:00' }],
+      itens: [{ id: 10, conversaId: 7, remetenteId: '2', remetenteNome: 'Bruno', conteudo: 'Confirmo para amanhã', enviadoEm: '2026-10-27T11:02:00' }],
       pagina: 0, tamanho: 50, totalItens: 2, totalPaginas: 1,
     });
     http.expectOne('/api/conversas/7/leitura').flush(null);
@@ -73,7 +73,7 @@ describe('CaixaMensagensComponent', () => {
     TestBed.inject(SessaoService).entrar('cliente@teste.invalid', 'senha').subscribe();
     http.expectOne('/api/sessoes').flush({ token: 'jwt-teste' });
     const harness = await RouterTestingHarness.create('/mensagens');
-    http.expectOne('/api/perfil').flush({ id: 2, nome: 'Bruno' });
+    http.expectOne('/api/perfil').flush({ id: '2', nome: 'Bruno' });
     http.expectOne('/api/conversas?pagina=0&tamanho=20').flush({
       itens: [conversaPadrao()],
       pagina: 0, totalPaginas: 1,
@@ -98,7 +98,7 @@ describe('CaixaMensagensComponent', () => {
     TestBed.inject(SessaoService).entrar('cliente@teste.invalid', 'senha').subscribe();
     http.expectOne('/api/sessoes').flush({ token: 'jwt-teste' });
     const harness = await RouterTestingHarness.create('/mensagens?conversa=chat-7');
-    http.expectOne('/api/perfil').flush({ id: 2, nome: 'Bruno' });
+    http.expectOne('/api/perfil').flush({ id: '2', nome: 'Bruno' });
     const acordo = conversaPadrao(7, { anuncioTitulo: 'Aula' });
     http.expectOne('/api/conversas?pagina=0&tamanho=20').flush({
       itens: [{ ...acordo, id: 8 }], pagina: 0, totalPaginas: 2,
@@ -118,12 +118,12 @@ describe('CaixaMensagensComponent', () => {
     TestBed.inject(SessaoService).entrar('anunciante@teste.invalid', 'senha').subscribe();
     http.expectOne('/api/sessoes').flush({ token: 'jwt-teste' });
     const harness = await RouterTestingHarness.create('/mensagens');
-    http.expectOne('/api/perfil').flush({ id: 1, nome: 'Ana' });
+    http.expectOne('/api/perfil').flush({ id: '1', nome: 'Ana' });
     http.expectOne('/api/conversas?pagina=0&tamanho=20').flush({ itens: [], pagina: 0, totalPaginas: 0 });
     const componente = harness.routeDebugElement!.componentInstance as { atualizarEntrada(): void };
     componente.atualizarEntrada();
     const conversa = { ...conversaPadrao(7, { anuncioId: 42, naoLidas: 1 }),
-      ultimaMensagem: { id: 9, conversaId: 7, remetenteId: 2, remetenteNome: 'Bruno', conteudo: 'Atende aos sábados?', enviadoEm: '2026-10-28T12:00:00' } };
+      ultimaMensagem: { id: 9, conversaId: 7, remetenteId: '2', remetenteNome: 'Bruno', conteudo: 'Atende aos sábados?', enviadoEm: '2026-10-28T12:00:00' } };
     http.expectOne('/api/conversas?pagina=0&tamanho=20').flush({ itens: [conversa], pagina: 0, totalPaginas: 1 });
     harness.detectChanges();
     expect(harness.routeNativeElement!.textContent).toContain('Atende aos sábados?');
@@ -143,7 +143,7 @@ describe('CaixaMensagensComponent', () => {
     TestBed.inject(SessaoService).entrar('cliente@teste.invalid', 'senha').subscribe();
     http.expectOne('/api/sessoes').flush({ token: 'jwt-teste' });
     const harness = await RouterTestingHarness.create('/mensagens?conversa=chat-7&anuncioId=4');
-    http.expectOne('/api/perfil').flush({ id: 2, nome: 'Bruno' });
+    http.expectOne('/api/perfil').flush({ id: '2', nome: 'Bruno' });
     const conversa = conversaPadrao(7);
     http.expectOne('/api/conversas?pagina=0&tamanho=20').flush({ itens: [conversa], pagina: 0, totalPaginas: 1 });
     http.expectOne('/api/conversas/7/mensagens?pagina=0&tamanho=50').flush({ itens: [], pagina: 0, totalPaginas: 1 });

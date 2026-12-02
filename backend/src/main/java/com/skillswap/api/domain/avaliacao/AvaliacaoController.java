@@ -75,10 +75,10 @@ public class AvaliacaoController {
         return ResponseEntity.ok(avaliacaoService.listarPorUsuario(id));
     }
 
-    @GetMapping("/api/usuarios/{usuarioId}/avaliacoes")
-    public ResponseEntity<List<AvaliacaoResponseDTO>> listarPorUsuario(@PathVariable Long usuarioId) {
-        usuarioService.buscarPerfilPublico(usuarioId);
-        return ResponseEntity.ok(avaliacaoService.listarPorUsuario(usuarioId));
+    /** Compatibilidade: o mesmo que /api/perfis/{identificador}/avaliacoes (UUID ou nome de usuário). */
+    @GetMapping("/api/usuarios/{identificador}/avaliacoes")
+    public ResponseEntity<List<AvaliacaoResponseDTO>> listarPorUsuario(@PathVariable String identificador) {
+        return listarPorPerfil(identificador);
     }
 
     @GetMapping("/api/anuncios/{anuncioId}/avaliacoes")

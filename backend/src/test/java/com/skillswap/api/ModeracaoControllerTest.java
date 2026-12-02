@@ -220,7 +220,7 @@ class ModeracaoControllerTest {
         mvc.perform(patch("/api/moderacao/denuncias/{id}", denunciaId).header("Authorization", "Bearer " + tokenModerador)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"acao\":\"OCULTAR\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.trechoConteudo").value("Trabalho excelente"));
-        mvc.perform(get("/api/usuarios/{id}/avaliacoes", profissionalId))
+        mvc.perform(get("/api/usuarios/{id}/avaliacoes", perfil(profissionalId)))
                 .andExpect(status().isOk()).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("[]"));
         mvc.perform(get("/api/perfis/{id}", perfil(profissionalId))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.mediaNotas").value(org.hamcrest.Matchers.nullValue()))
@@ -231,7 +231,7 @@ class ModeracaoControllerTest {
         mvc.perform(patch("/api/moderacao/denuncias/{id}", denunciaId).header("Authorization", "Bearer " + tokenModerador)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"acao\":\"REEXIBIR\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("REEXIBIDA"));
-        mvc.perform(get("/api/usuarios/{id}/avaliacoes", profissionalId))
+        mvc.perform(get("/api/usuarios/{id}/avaliacoes", perfil(profissionalId)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(avaliacaoId));
         mvc.perform(get("/api/perfis/{id}", perfil(profissionalId))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.mediaNotas").value(5)).andExpect(jsonPath("$.quantidadeAvaliacoes").value(1));
@@ -267,7 +267,7 @@ class ModeracaoControllerTest {
         mvc.perform(get("/api/moderacao/contestacoes").header("Authorization", "Bearer " + tokenModerador))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.itens[0].justificativa").value(justificativa))
                 .andExpect(jsonPath("$.itens[0].trechoAvaliacao").value("Trabalho excelente"));
-        mvc.perform(get("/api/usuarios/{id}/avaliacoes", profissionalId))
+        mvc.perform(get("/api/usuarios/{id}/avaliacoes", perfil(profissionalId)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].depoimento").value("Trabalho excelente"))
                 .andExpect(jsonPath("$[0].justificativa").doesNotExist());
         mvc.perform(post("/api/avaliacoes/{id}/contestacoes", avaliacaoId)
@@ -292,7 +292,7 @@ class ModeracaoControllerTest {
                         .content("{\"acao\":\"OCULTAR\",\"decisao\":\"A avaliação descreve cobrança não acordada e foi ocultada.\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("OCULTADA"));
 
-        mvc.perform(get("/api/usuarios/{id}/avaliacoes", profissionalId))
+        mvc.perform(get("/api/usuarios/{id}/avaliacoes", perfil(profissionalId)))
                 .andExpect(status().isOk()).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json("[]"));
         mvc.perform(get("/api/avaliacoes/{id}/contestacoes", avaliacaoId)
                         .header("Authorization", "Bearer " + tokenAutor))
@@ -318,7 +318,7 @@ class ModeracaoControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"acao\":\"MANTER\",\"decisao\":\"A avaliação corresponde ao relato da negociação.\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("MANTIDA"));
-        mvc.perform(get("/api/usuarios/{id}/avaliacoes", profissionalId))
+        mvc.perform(get("/api/usuarios/{id}/avaliacoes", perfil(profissionalId)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(avaliacaoId));
         mvc.perform(patch("/api/moderacao/contestacoes/{id}", contestacaoId)
                         .header("Authorization", "Bearer " + tokenModerador)

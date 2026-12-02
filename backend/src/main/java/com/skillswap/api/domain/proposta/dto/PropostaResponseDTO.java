@@ -10,7 +10,7 @@ public record PropostaResponseDTO(
         Long id,
         Long anuncioId,
         String anuncioTitulo,
-        Long proponenteId,
+        String proponenteId,
         String proponenteNome,
         String mensagemInicial,
         StatusProposta status,

@@ -36,25 +36,26 @@ public class UsuarioController {
         return ResponseEntity.ok(PaginaDTO.de(usuarioService.listar(busca, pageable)));
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<PerfilDTO> getPerfil(@PathVariable @Positive Long id) {
-        var usuario = usuarioService.buscarPerfilPublico(id);
+    /** {@code identificador}: UUID público ou nome de usuário. */
+    @GetMapping("/{identificador}")
+    public ResponseEntity<PerfilDTO> getPerfil(@PathVariable String identificador) {
+        var usuario = usuarioService.resolverPerfilPublico(identificador);
         return ResponseEntity.ok(usuarioService.toPerfilDTO(usuario));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/{uuid}")
     public ResponseEntity<PerfilDTO> updatePerfil(
-            @PathVariable @Positive Long id,
+            @PathVariable String uuid,
             @RequestBody @Valid UpdatePerfilDTO dto,
             Authentication authentication) {
         String email = (String) authentication.getPrincipal();
-        var usuario = usuarioService.updateProfile(id, dto, email);
+        var usuario = usuarioService.updateProfile(usuarioService.idPorUuid(uuid), dto, email);
         return ResponseEntity.ok(usuarioService.toPerfilDTO(usuario));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluir(@PathVariable @Positive Long id, Authentication authentication) {
-        usuarioService.excluir(id, (String) authentication.getPrincipal());
+    @DeleteMapping("/{uuid}")
+    public ResponseEntity<Void> excluir(@PathVariable String uuid, Authentication authentication) {
+        usuarioService.excluir(usuarioService.idPorUuid(uuid), (String) authentication.getPrincipal());
         return ResponseEntity.noContent().build();
     }
 }

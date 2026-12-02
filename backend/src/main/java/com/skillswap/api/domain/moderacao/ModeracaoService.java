@@ -220,7 +220,7 @@ public class ModeracaoService {
     private DenunciaDTO paraDTO(Denuncia denuncia) {
         return new DenunciaDTO(denuncia.getId(), denuncia.getTipoConteudo(), denuncia.getRecursoId(),
                 denuncia.getMotivo(), denuncia.getDescricao(), denuncia.getStatus(), denuncia.getCriadaEm(),
-                denuncia.getAnalisadaEm(), denuncia.getAnalisadaPor(), denuncia.getAutor().getId(),
+                denuncia.getAnalisadaEm(), denuncia.getAnalisadaPor(), denuncia.getAutor().getUuid(),
                 denuncia.getAutor().getNome(), denuncia.getTrechoConteudo());
     }
 }

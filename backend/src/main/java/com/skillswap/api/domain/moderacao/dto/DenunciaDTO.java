@@ -16,7 +16,7 @@ public record DenunciaDTO(
         LocalDateTime criadaEm,
         LocalDateTime analisadaEm,
         String analisadaPor,
-        Long autorId,
+        String autorId,
         String autorNome,
         String trechoConteudo
 ) {}

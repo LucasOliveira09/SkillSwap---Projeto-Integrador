@@ -69,7 +69,7 @@ class SegurancaBasicEPainelTest {
 
     @Test
     void exclusaoDeUsuarioRespeitaVinculosEPerfil() throws Exception {
-        Long profissional = usuarios.findByEmail("profissional@skillswap.dev").orElseThrow().getId();
+        String profissional = usuarios.findByEmail("profissional@skillswap.dev").orElseThrow().getUuid();
         mvc.perform(post("/api/anuncios").with(httpBasic("profissional@skillswap.dev", "Usuario@Teste2026"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -86,7 +86,7 @@ class SegurancaBasicEPainelTest {
         mvc.perform(delete("/api/usuarios/{id}", 999_999).with(httpBasic(ADMIN, "Admin@Teste2026")))
                 .andExpect(status().isNotFound());
 
-        Long cliente = usuarios.findByEmail(USUARIO).orElseThrow().getId();
+        String cliente = usuarios.findByEmail(USUARIO).orElseThrow().getUuid();
         mvc.perform(delete("/api/usuarios/{id}", cliente).with(httpBasic(ADMIN, "Admin@Teste2026")))
                 .andExpect(status().isNoContent());
     }

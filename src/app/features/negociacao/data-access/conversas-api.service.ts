@@ -9,7 +9,8 @@ export class ConversasApiService {
   abrir(anuncioId: number, conteudo: string) {
     return this.http.post<Conversa>(`/api/anuncios/${anuncioId}/conversas`, { conteudo });
   }
-  abrirConversa(destinatarioId: number, anuncioId?: number) {
+  /** destinatarioId: UUID público ou nome de usuário. */
+  abrirConversa(destinatarioId: string, anuncioId?: number) {
     return this.http.post<Conversa>('/api/conversas', {
       destinatarioId,
       ...(anuncioId ? { anuncioId } : {}),

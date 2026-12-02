@@ -9,7 +9,7 @@ export interface CategoriaApi {
 export interface AnuncioApi extends Omit<DadosAnuncio, 'categoria'> {
   id: number;
   status: 'ATIVO' | 'INATIVO';
-  usuarioId: number;
+  usuarioId: string;
   categoria: string;
   categoriaRotulo: string;
   criadoEm: string;

@@ -15,7 +15,8 @@ public record AnuncioResponseDTO(
         BigDecimal preco,
         String habilidadeDesejada,
         StatusAnuncio status,
-        Long usuarioId,
+        /** UUID público do usuário (o id sequencial não é exposto). */
+        String usuarioId,
         String usuarioNome,
         LocalDateTime criadoEm,
         String categoriaRotulo, String imagem, String unidade, String autor,

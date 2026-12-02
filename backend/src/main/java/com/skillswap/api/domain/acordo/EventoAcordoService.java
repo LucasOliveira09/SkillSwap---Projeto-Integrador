@@ -31,7 +31,7 @@ public class EventoAcordoService {
         }
         return eventos.findByAcordoIdOrderByCriadoEmAscIdAsc(acordoId).stream()
                 .map(evento -> new EventoAcordoDTO(evento.getId(), evento.getTipo(),
-                        evento.getAtor().getId(), evento.getAtor().getNome(), evento.getCriadoEm()))
+                        evento.getAtor().getUuid(), evento.getAtor().getNome(), evento.getCriadoEm()))
                 .toList();
     }
 }

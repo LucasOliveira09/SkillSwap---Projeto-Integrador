@@ -83,6 +83,38 @@ class PerfilNomeUsuarioTest {
     }
 
     @Test
+    void apiNaoExpoeNemAceitaOIdNumericoDoUsuario() throws Exception {
+        var paula = usuarios.findByEmail("profissional@skillswap.dev").orElseThrow();
+        var carlos = usuarios.findByEmail("cliente@skillswap.dev").orElseThrow();
+        var cliente = httpBasic("cliente@skillswap.dev", "Usuario@Teste2026");
+        var admin = httpBasic("admin@skillswap.dev", "Admin@Teste2026");
+
+        mvc.perform(get("/api/perfil").with(PROFISSIONAL)).andExpect(jsonPath("$.id").value(paula.getUuid()));
+        mvc.perform(post("/api/anuncios").with(PROFISSIONAL).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"titulo\":\"Aulas de ukulele\",\"descricao\":\"Aulas para iniciantes.\","
+                                + "\"categoria\":\"AULAS\",\"cidade\":\"Florianópolis\",\"modalidade\":\"VENDA\",\"preco\":60}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.usuarioId").value(paula.getUuid()))
+                .andExpect(jsonPath("$.usuarioNomeUsuario").value("paula.profissional"));
+
+        // Conversa: destinatário pelo UUID ou nome de usuário; número não identifica ninguém.
+        mvc.perform(post("/api/conversas").with(cliente).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"destinatarioId\":\"" + paula.getId() + "\"}"))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/api/conversas").with(cliente).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"destinatarioId\":\"paula.profissional\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.outroParticipanteId").value(paula.getUuid()));
+
+        // Rotas administrativas por UUID.
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/usuarios/{id}", carlos.getId()).with(admin))
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/api/usuarios/{uuid}", carlos.getUuid())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(carlos.getUuid()));
+    }
+
+    @Test
     void cadastroGeraNomeDeUsuarioUnicoAPartirDoNome() throws Exception {
         for (var email : new String[] {"ana1@teste.invalid", "ana2@teste.invalid"}) {
             mvc.perform(post("/api/usuarios").contentType(MediaType.APPLICATION_JSON)

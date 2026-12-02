@@ -3,7 +3,8 @@ package com.skillswap.api.domain.usuario.dto;
 import java.time.LocalDateTime;
 
 public record PerfilDTO(
-        Long id,
+        /** UUID público do usuário (o id sequencial não é exposto). */
+        String id,
         String nome,
         String tituloProfissional,
         String bio,

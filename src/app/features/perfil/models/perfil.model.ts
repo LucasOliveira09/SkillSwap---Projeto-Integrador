@@ -1,5 +1,6 @@
 export interface PerfilProfissional {
-  id: number;
+  /** UUID público (o id sequencial não é exposto pela API). */
+  id: string;
   nome: string;
   tituloProfissional: string | null;
   bio: string | null;
@@ -49,7 +50,7 @@ export interface CertificacaoProfissional {
 }
 
 export interface ResumoOfertaProfissional {
-  profissionalId: number;
+  profissionalId?: number;
   categoria: string;
   modalidade: 'VENDA' | 'TROCA';
   quantidade: number;
@@ -98,7 +99,7 @@ export interface PaginaPerfisProfissionais {
 
 export interface PublicacaoPortfolio {
   id: number;
-  profissionalId: number;
+  profissionalId: string;
   profissionalNome: string;
   anuncioId: number | null;
   anuncioTitulo: string | null;

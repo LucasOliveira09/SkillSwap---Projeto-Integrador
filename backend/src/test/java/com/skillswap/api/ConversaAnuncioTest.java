@@ -74,8 +74,8 @@ class ConversaAnuncioTest {
                 .descricao("Ajuste de instrumento").categoria(CategoriaAnuncio.MANUTENCAO).cidade("Ourinhos")
                 .modalidade(ModalidadeAnuncio.VENDA).preco(new BigDecimal("45")).build());
         var primeira = mvc.perform(post("/api/conversas").header("Authorization", "Bearer " + tokenCliente)
-                .contentType("application/json").content("{\"destinatarioId\":" + profissional.getId()
-                        + ",\"anuncioId\":" + anuncio.getId() + "}"))
+                .contentType("application/json").content("{\"destinatarioId\":\"" + profissional.getUuid()
+                        + "\",\"anuncioId\":" + anuncio.getId() + "}"))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.anuncioId").value(anuncio.getId()))
                 .andReturn();
         long id = json.readTree(primeira.getResponse().getContentAsString()).get("id").asLong();
@@ -83,11 +83,11 @@ class ConversaAnuncioTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalItens").value(0));
 
         mvc.perform(post("/api/conversas").header("Authorization", "Bearer " + tokenCliente)
-                .contentType("application/json").content("{\"destinatarioId\":" + profissional.getId()
-                        + ",\"anuncioId\":" + segundoAnuncio.getId() + "}"))
+                .contentType("application/json").content("{\"destinatarioId\":\"" + profissional.getUuid()
+                        + "\",\"anuncioId\":" + segundoAnuncio.getId() + "}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(id));
         mvc.perform(post("/api/conversas").header("Authorization", "Bearer " + tokenProfissional)
-                .contentType("application/json").content("{\"destinatarioId\":" + cliente.getId() + "}"))
+                .contentType("application/json").content("{\"destinatarioId\":\"" + cliente.getUuid() + "\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(id));
 
         mvc.perform(post("/api/conversas/{id}/mensagens", id).header("Authorization", "Bearer " + tokenCliente)

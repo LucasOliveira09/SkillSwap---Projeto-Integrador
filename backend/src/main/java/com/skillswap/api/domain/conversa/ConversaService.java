@@ -295,7 +295,7 @@ public class ConversaService {
             var acordo = ultima == null ? null : ultima.getAcordo();
             boolean imagemPublica = anuncio != null && anuncio.getStatus() == StatusAnuncio.ATIVO
                     && anuncio.getUsuario().isPerfilPublico();
-            resultado.put(conversa.getId(), new ConversaDTO(conversa.getId(), outro.getId(), outro.getNome(),
+            resultado.put(conversa.getId(), new ConversaDTO(conversa.getId(), outro.getUuid(), outro.getNome(),
                     outro.isPerfilPublico() ? outro.getFotoUrl() : null,
                     anuncio == null ? null : anuncio.getId(), anuncio == null ? null : anuncio.getTitulo(),
                     imagemPublica ? anuncio.getImagem() : null,

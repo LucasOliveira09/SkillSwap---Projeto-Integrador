@@ -287,7 +287,7 @@ class NegociacaoControllerTest {
                         .header("Authorization", "Bearer " + proponenteToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"nota\":5,\"notaAnuncio\":4,\"depoimento\":\"Serviço cuidadoso e pontual\"}"))
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.avaliadoId").value(anuncianteId))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.avaliadoId").value(perfil(anuncianteId)))
                 .andExpect(jsonPath("$.nota").value(5)).andExpect(jsonPath("$.notaAnuncio").value(4)).andReturn();
         long avaliacaoId = tools.jackson.databind.json.JsonMapper.builder().build()
                 .readTree(respostaAvaliacao.getResponse().getContentAsString()).get("id").asLong();
@@ -311,7 +311,7 @@ class NegociacaoControllerTest {
                         .header("Authorization", "Bearer " + anuncianteToken)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"resposta\":\"Outra resposta\"}"))
                 .andExpect(status().isConflict());
-        mvc.perform(get("/api/usuarios/{id}/avaliacoes", anuncianteId))
+        mvc.perform(get("/api/usuarios/{id}/avaliacoes", perfil(anuncianteId)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].respostaProfissional").value("Obrigado pelo retorno."));
         mvc.perform(get("/api/perfis/{id}", perfil(anuncianteId)))
                 .andExpect(status().isOk())

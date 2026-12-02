@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 public record MensagemConversaDTO(Long id, Long conversaId, Long propostaId, Long acordoId,
         Long anuncioId, String anuncioTitulo, String cidade, String modalidade, BigDecimal preco,
-        Long remetenteId, String remetenteNome, String conteudo, LocalDateTime enviadoEm,
+        String remetenteId, String remetenteNome, String conteudo, LocalDateTime enviadoEm,
         PropostaMensagemDTO proposta) {
     public static MensagemConversaDTO de(Mensagem mensagem) {
         Anuncio anuncio = mensagem.getAnuncioContexto();
@@ -23,7 +23,7 @@ public record MensagemConversaDTO(Long id, Long conversaId, Long propostaId, Lon
                 anuncio == null ? null : anuncio.getCidade(),
                 anuncio == null ? null : anuncio.getModalidade().name(),
                 anuncio == null ? null : anuncio.getPreco(),
-                mensagem.getRemetente().getId(), mensagem.getRemetente().getNome(),
+                mensagem.getRemetente().getUuid(), mensagem.getRemetente().getNome(),
                 mensagem.getConteudo(), mensagem.getEnviadoEm(), PropostaMensagemDTO.de(mensagem.getProposta()));
     }
 }

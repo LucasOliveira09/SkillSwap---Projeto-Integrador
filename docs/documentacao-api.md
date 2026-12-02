@@ -139,6 +139,8 @@ Perfis abrem pelo **nome de usuário único** (`/@paula.profissional`, como numa
 - `GET /api/perfil/nome-usuario/disponibilidade?nome=` responde se o nome pode ser usado.
 - Migração Java `V28` cria `uuid_publico` e `nome_usuario` (únicos) e preenche as contas existentes. Testes: `PerfilNomeUsuarioTest`.
 
+**Sem id sequencial de usuário na API (02/12/2026):** todos os campos que identificam pessoas nas respostas (`id` do perfil, `usuarioId`, `anuncianteId`, `proponenteId`, `remetenteId`, `avaliadorId`, `avaliadoId`, `outroParticipanteId`, `atorId`, `autorId`, `profissionalId`) trazem o **UUID público**. As entradas também: `POST /api/conversas` recebe `destinatarioId` com UUID ou nome de usuário, e `GET/PUT/DELETE /api/usuarios/{uuid}` usam o UUID (número → 404). Ids de anúncios, propostas, acordos e mensagens continuam numéricos.
+
 ### Publicações no perfil
 
 O profissional publica pelo próprio perfil público, numa janela no estilo de rede profissional ("Começar uma publicação"): texto de até 3000 caracteres, até 6 fotos e serviço vinculado opcional. Publicação só de texto é aceita; vazia responde 400 ("Escreva um texto ou adicione pelo menos uma foto"). Editar e excluir ficam no menu "…" de cada post; a página *Editar perfil* cuida só dos dados do perfil. Migração V27 amplia a legenda para 3000 caracteres. Teste: `PublicacaoTextoTest`.

@@ -5,7 +5,7 @@ export type TipoEventoAcordo = 'ACORDO_INICIADO' | 'CONCLUSAO_CONFIRMADA' | 'ACO
 export interface EventoAcordo {
   id: number;
   tipo: TipoEventoAcordo;
-  atorId: number;
+  atorId: string;
   atorNome: string;
   criadoEm: string;
 }
@@ -14,7 +14,7 @@ export interface Proposta {
   id: number;
   anuncioId: number;
   anuncioTitulo: string;
-  proponenteId: number;
+  proponenteId: string;
   proponenteNome: string;
   mensagemInicial: string;
   status: StatusProposta;
@@ -26,9 +26,9 @@ export interface Acordo {
   propostaId: number;
   anuncioId: number;
   anuncioTitulo: string;
-  anuncianteId: number;
+  anuncianteId: string;
   anuncianteNome: string;
-  proponenteId: number;
+  proponenteId: string;
   proponenteNome: string;
   status: StatusAcordo;
   criadoEm: string;
@@ -40,7 +40,7 @@ export interface Acordo {
 export interface Mensagem {
   id: number;
   acordoId: number;
-  remetenteId: number;
+  remetenteId: string;
   remetenteNome: string;
   conteudo: string;
   enviadoEm: string;
@@ -49,9 +49,9 @@ export interface Mensagem {
 export interface Avaliacao {
   id: number;
   acordoId: number;
-  avaliadorId: number;
+  avaliadorId: string;
   avaliadorNome: string;
-  avaliadoId: number;
+  avaliadoId: string;
   avaliadoNome: string;
   nota: number;
   notaAnuncio?: number | null;

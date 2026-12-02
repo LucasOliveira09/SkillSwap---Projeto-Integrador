@@ -5,7 +5,7 @@ import com.skillswap.api.domain.anuncio.ModalidadeAnuncio;
 import java.math.BigDecimal;
 
 public record ResumoOfertaProfissionalDTO(
-        Long profissionalId,
+        @com.fasterxml.jackson.annotation.JsonIgnore Long profissionalId,
         CategoriaAnuncio categoria,
         ModalidadeAnuncio modalidade,
         Long quantidade,

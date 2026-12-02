@@ -136,7 +136,7 @@ public class PublicacaoPortfolioService {
 
     private PublicacaoPortfolioDTO paraDTO(PublicacaoPortfolio p, long totalCurtidas, boolean curtidaPeloUsuario) {
         return new PublicacaoPortfolioDTO(
-                p.getId(), p.getUsuario().getId(), p.getUsuario().getNome(),
+                p.getId(), p.getUsuario().getUuid(), p.getUsuario().getNome(),
                 p.getAnuncio() == null ? null : p.getAnuncio().getId(),
                 p.getAnuncio() == null ? null : p.getAnuncio().getTitulo(), p.getLegenda(),
                 List.copyOf(p.getFotos()), p.getCriadoEm(), totalCurtidas, curtidaPeloUsuario);

@@ -12,7 +12,7 @@ export interface Denuncia {
   criadaEm: string;
   analisadaEm: string | null;
   analisadaPor: string | null;
-  autorId: number;
+  autorId: string;
   autorNome: string;
   trechoConteudo: string | null;
 }

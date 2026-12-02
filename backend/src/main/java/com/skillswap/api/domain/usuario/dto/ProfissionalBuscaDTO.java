@@ -5,7 +5,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record ProfissionalBuscaDTO(
-        Long id,
+        /** UUID público do usuário (o id sequencial não é exposto). */
+        String id,
         String nome,
         String tituloProfissional,
         String bio,

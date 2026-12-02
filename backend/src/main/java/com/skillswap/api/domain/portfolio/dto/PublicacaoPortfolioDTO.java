@@ -5,7 +5,7 @@ import java.util.List;
 
 public record PublicacaoPortfolioDTO(
         Long id,
-        Long profissionalId,
+        String profissionalId,
         String profissionalNome,
         Long anuncioId,
         String anuncioTitulo,

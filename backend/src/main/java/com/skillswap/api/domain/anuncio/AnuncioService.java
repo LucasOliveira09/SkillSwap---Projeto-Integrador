@@ -209,7 +209,7 @@ public class AnuncioService {
                 a.getId(), a.getTitulo(), a.getDescricao(),
                 a.getCategoria(), a.getCidade(), a.getModalidade(),
                 a.getPreco(), a.getHabilidadeDesejada(), a.getStatus(),
-                a.getUsuario().getId(), a.getUsuario().getNome(),
+                a.getUsuario().getUuid(), a.getUsuario().getNome(),
                 a.getCriadoEm(), a.getCategoriaExibicao() == null ? a.getCategoria().rotulo() : a.getCategoriaExibicao(),
                 a.getImagem(), a.getUnidade() == null ? "" : a.getUnidade(),
                 a.getAutorExibicao() == null ? a.getUsuario().getNome() : a.getAutorExibicao(),

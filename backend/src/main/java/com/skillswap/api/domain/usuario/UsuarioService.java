@@ -77,6 +77,14 @@ public class UsuarioService {
         return usuario.orElseThrow(() -> new NaoEncontradoException("Perfil não encontrado"));
     }
 
+    /** Id interno a partir do UUID público, para as rotas administrativas (inclui perfis não públicos). */
+    @Transactional(readOnly = true)
+    public Long idPorUuid(String uuid) {
+        if (!NomesUsuario.ehUuid(uuid)) throw new NaoEncontradoException("Usuário não encontrado");
+        return usuarioRepository.findByUuid(uuid.toLowerCase(java.util.Locale.ROOT)).map(Usuario::getId)
+                .orElseThrow(() -> new NaoEncontradoException("Usuário não encontrado"));
+    }
+
     /** Nome de usuário livre a partir do nome (sufixo numérico em caso de colisão). */
     public String gerarNomeUsuarioUnico(String nome, String email) {
         return NomesUsuario.gerarUnico(usuarioRepository, nome, email);
@@ -264,7 +272,7 @@ public class UsuarioService {
     private PerfilDTO toPerfilDTO(Usuario u, ResumoAvaliacaoProfissionalDTO resumo,
             UsuarioRepository.ResumoSocial social) {
         return new PerfilDTO(
-                u.getId(), u.getNome(), u.getTituloProfissional(),
+                u.getUuid(), u.getNome(), u.getTituloProfissional(),
                 u.getBio(), u.getCidade(), u.getFotoUrl(),
                 u.getCapaUrl(), u.getLinkedinUrl(), u.getInstagramUrl(), u.getSiteUrl(), u.isPerfilPublico(),
                 u.getEspecialidades(), u.getCriadoEm(),

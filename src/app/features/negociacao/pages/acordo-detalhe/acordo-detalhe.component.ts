@@ -339,7 +339,7 @@ export class AcordoDetalheComponent {
     });
   }
 
-  private carregarContestacoesDoProfissional(avaliacoes: readonly Avaliacao[], perfilId: number): void {
+  private carregarContestacoesDoProfissional(avaliacoes: readonly Avaliacao[], perfilId: string): void {
     this.contestacoes.set({});
     for (const avaliacao of avaliacoes) {
       if (avaliacao.avaliadoId !== perfilId) continue;

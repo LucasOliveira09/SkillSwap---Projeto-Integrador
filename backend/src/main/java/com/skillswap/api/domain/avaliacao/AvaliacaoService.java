@@ -251,9 +251,9 @@ public class AvaliacaoService {
         return new AvaliacaoResponseDTO(
                 a.getId(),
                 a.getAcordo().getId(),
-                a.getAvaliador().getId(),
+                a.getAvaliador().getUuid(),
                 a.getAvaliador().getNome(),
-                a.getAvaliado().getId(),
+                a.getAvaliado().getUuid(),
                 a.getAvaliado().getNome(),
                 a.getNota(),
                 a.getNotaAnuncio(),

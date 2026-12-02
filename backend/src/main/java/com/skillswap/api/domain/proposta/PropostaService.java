@@ -363,7 +363,7 @@ public class PropostaService {
                 p.getId(),
                 p.getAnuncio().getId(),
                 p.getAnuncio().getTitulo(),
-                p.getProponente().getId(),
+                p.getProponente().getUuid(),
                 p.getProponente().getNome(),
                 p.getMensagemInicial(),
                 p.getStatus(),

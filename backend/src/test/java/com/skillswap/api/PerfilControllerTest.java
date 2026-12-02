@@ -72,7 +72,7 @@ class PerfilControllerTest {
                 .andExpect(status().isCreated());
         mvc.perform(get("/api/profissionais").param("busca", "bicicletas"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalItens").value(1))
-                .andExpect(jsonPath("$.itens[0].id").value(usuarioId));
+                .andExpect(jsonPath("$.itens[0].id").value(perfil(usuarioId)));
         mvc.perform(get("/api/profissionais").param("busca", "bicicletas").param("categoria", "AULAS"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalItens").value(0));
         mvc.perform(get("/api/profissionais").param("busca", "bicicletas").param("precoMinimo", "100"))
@@ -103,7 +103,7 @@ class PerfilControllerTest {
     void perfilPublicoNaoExpoeEmailNemCredenciais() throws Exception {
         mvc.perform(get("/api/perfis/{id}", perfil(usuarioId)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(usuarioId))
+                .andExpect(jsonPath("$.id").value(perfil(usuarioId)))
                 .andExpect(jsonPath("$.nome").value("Ana Profissional"))
                 .andExpect(jsonPath("$.email").doesNotExist())
                 .andExpect(jsonPath("$.senha").doesNotExist())
@@ -400,7 +400,7 @@ class PerfilControllerTest {
     void usuarioConsultaEAtualizaSeuPerfilPeloToken() throws Exception {
         mvc.perform(get("/api/perfil").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(usuarioId));
+                .andExpect(jsonPath("$.id").value(perfil(usuarioId)));
 
         mvc.perform(patch("/api/perfil")
                         .header("Authorization", "Bearer " + token)
@@ -576,7 +576,7 @@ class PerfilControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalItens").value(1))
                 .andExpect(jsonPath("$.itens[0].titulo").value("Aulas de violão"))
-                .andExpect(jsonPath("$.itens[0].usuarioId").value(usuarioId))
+                .andExpect(jsonPath("$.itens[0].usuarioId").value(perfil(usuarioId)))
                 .andExpect(jsonPath("$.itens[0].exemplo").value(false));
     }
 
@@ -595,7 +595,7 @@ class PerfilControllerTest {
         mvc.perform(get("/api/profissionais").param("busca", "Eletricista").param("cidade", "Floria"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalItens").value(1))
-                .andExpect(jsonPath("$.itens[0].id").value(usuarioId))
+                .andExpect(jsonPath("$.itens[0].id").value(perfil(usuarioId)))
                 .andExpect(jsonPath("$.itens[0].especialidades").value("Eletricista, instalações"))
                 .andExpect(jsonPath("$.itens[0].email").doesNotExist())
                 .andExpect(jsonPath("$.itens[1]").doesNotExist());
@@ -645,9 +645,9 @@ class PerfilControllerTest {
                         .param("tamanho", "3"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalItens").value(3))
-                .andExpect(jsonPath("$.itens[0].id").value(especialista.getId()))
-                .andExpect(jsonPath("$.itens[1].id").value(usuarioId))
-                .andExpect(jsonPath("$.itens[2].id").value(nomeCorrespondente.getId()));
+                .andExpect(jsonPath("$.itens[0].id").value(perfil(especialista.getId())))
+                .andExpect(jsonPath("$.itens[1].id").value(perfil(usuarioId)))
+                .andExpect(jsonPath("$.itens[2].id").value(perfil(nomeCorrespondente.getId())));
     }
 
     @Test
@@ -678,7 +678,7 @@ class PerfilControllerTest {
                         .param("precoMaximo", "200"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalItens").value(1))
-                .andExpect(jsonPath("$.itens[0].id").value(usuarioId))
+                .andExpect(jsonPath("$.itens[0].id").value(perfil(usuarioId)))
                 .andExpect(jsonPath("$.itens[0].resumoOfertas.length()").value(1))
                 .andExpect(jsonPath("$.itens[0].resumoOfertas[0].categoria").value("MANUTENCAO"))
                 .andExpect(jsonPath("$.itens[0].resumoOfertas[0].modalidade").value("VENDA"))
@@ -797,7 +797,7 @@ class PerfilControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.legenda").value("Instalação concluída"))
                 .andExpect(jsonPath("$.fotos[0]").value(fotoUrl))
-                .andExpect(jsonPath("$.profissionalId").value(usuarioId))
+                .andExpect(jsonPath("$.profissionalId").value(perfil(usuarioId)))
                 .andReturn();
         long publicacaoId = tools.jackson.databind.json.JsonMapper.builder().build()
                 .readTree(publicacao.getResponse().getContentAsString()).get("id").asLong();

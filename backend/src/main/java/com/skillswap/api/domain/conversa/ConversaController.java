@@ -17,8 +17,10 @@ import java.net.URI;
 @RequestMapping("/api")
 public class ConversaController {
     private final ConversaService service;
+    private final com.skillswap.api.domain.usuario.UsuarioService usuarios;
     public record PrimeiroContato(@Size(max=500) String conteudo) {}
-    public record CriarConversa(@NotNull @Positive Long destinatarioId, @Positive Long anuncioId) {}
+    /** {@code destinatarioId}: UUID público ou nome de usuário de quem recebe a conversa. */
+    public record CriarConversa(@NotBlank @Size(max = 40) String destinatarioId, @Positive Long anuncioId) {}
     public record Leitura(@NotNull @Min(1) Long ultimaMensagemId) {}
     public record Resumo(long naoLidas) {}
     public record EditarMensagem(@NotBlank(message = "Conteúdo é obrigatório")
@@ -26,7 +28,7 @@ public class ConversaController {
 
     @PostMapping("/conversas")
     public ResponseEntity<ConversaDTO> criar(@RequestBody @Valid CriarConversa dto, Authentication auth) {
-        var abertura = service.abrirPerfil(dto.destinatarioId(), dto.anuncioId(), (String) auth.getPrincipal());
+        var abertura = service.abrirPerfil(usuarios.resolverPerfilPublico(dto.destinatarioId()).getId(), dto.anuncioId(), (String) auth.getPrincipal());
         var uri = URI.create("/api/conversas/" + abertura.conversa().id());
         return abertura.criada() ? ResponseEntity.created(uri).body(abertura.conversa()) : ResponseEntity.ok(abertura.conversa());
     }

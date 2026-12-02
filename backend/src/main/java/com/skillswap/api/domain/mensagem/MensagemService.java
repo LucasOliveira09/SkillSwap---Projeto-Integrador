@@ -96,7 +96,7 @@ public class MensagemService {
         return new MensagemResponseDTO(
                 m.getId(),
                 acordoId,
-                m.getRemetente().getId(),
+                m.getRemetente().getUuid(),
                 m.getRemetente().getNome(),
                 m.getConteudo(),
                 m.getEnviadoEm()

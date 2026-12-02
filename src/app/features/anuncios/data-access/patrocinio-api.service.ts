@@ -15,7 +15,7 @@ export interface PatrocinioApi {
   id: number;
   anuncioId: number;
   anuncioTitulo: string;
-  usuarioId: number;
+  usuarioId: string;
   usuarioNome: string;
   plano: PlanoPatrocinio;
   planoRotulo: string;

@@ -32,7 +32,7 @@ describe('DenunciasComponent', () => {
   const denuncia: Denuncia = {
     id: 11, tipoConteudo: 'AVALIACAO', recursoId: 8, motivo: 'OUTRO', descricao: null,
     status: 'ABERTA', criadaEm: '2026-10-27T09:00:00', analisadaEm: null, analisadaPor: null,
-    autorId: 3, autorNome: 'Pessoa denunciante', trechoConteudo: 'Relato denunciado',
+    autorId: '3', autorNome: 'Pessoa denunciante', trechoConteudo: 'Relato denunciado',
   };
   const historico: HistoricoAvaliacao = {
     avaliacaoId: 8, notaAnterior: 2, notaAnuncioAnterior: 3, depoimentoAnterior: 'Versão anterior',
