@@ -31,7 +31,7 @@ Localmente e no Postman valem as senhas de teste do README.
 
 ## Dados já preparados no site
 
-- Paula tem 3 anúncios: **Aulas de violão para iniciantes** (venda, R$ 80), **Formatação e manutenção de computadores** (venda, R$ 120) e **Aulas de inglês em troca de design** (troca).
+- Paula tem 3 anúncios: **Aulas de violão para iniciantes** (venda, R$ 80), **Formatação e manutenção de computadores** (venda, R$ 120) e **Aulas de inglês em troca de design** (troca), cada um com capa ilustrada própria (gerada para a demonstração, sem imagem de terceiros).
 - Negociação completa do violão: conversa → proposta parcelada (2× de R$ 160) → aceite → duas confirmações → avaliação 5 estrelas. É o que alimenta os KPIs do painel.
 - **Proposta pendente** de Carlos para a formatação de computadores, na mesma conversa, para aceitar ao vivo.
 
@@ -76,5 +76,4 @@ KPIs esperados hoje: Paula — 3 anúncios ativos, 1 proposta pendente recebida,
 ## Pendências conhecidas
 
 - *Save Response* manual no Postman ainda precisa ser demonstrado (a coleção tem respostas geradas por script).
-- Os PNGs de backend são de 19/11 e têm multiplicidades antigas; o Mermaid em `diagrama-classes-backend.md` está corrigido.
 - Não houve teste do fluxo pela interface com login no site publicado; o fluxo foi exercitado pela API publicada com as contas de teste.

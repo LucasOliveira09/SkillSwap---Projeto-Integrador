@@ -4,7 +4,7 @@ Diagramas de classes da API REST do SkillSwap (`backend/src/main/java/com/skills
 
 Os diagramas estão em Mermaid, que o GitHub desenha nesta página. As mesmas figuras estão em imagem, com layout otimizado, na pasta [`diagramas/`](diagramas/).
 
-**Conferência para o Sérgio (23/11/2026):** classes, atributos persistidos e tabelas conferidos contra o código atual; as 23 entidades não mudaram desde `2cf1ba3`. As associações representam os campos de referência, sem repeti-los nos compartimentos de atributos. O fonte abaixo recebeu somente correções de multiplicidade física e duas associações omitidas na visão geral. `Acordo.proposta` e `Avaliacao.acordo` são `@ManyToOne`, sem limite físico de um/dois filhos. A aplicação permite um acordo por aceite e somente o cliente proponente avalia (até uma avaliação por acordo novo). Os PNGs originais foram preservados integralmente: são snapshots de 19/11 e ainda exibem as multiplicidades antigas; para esses pontos usar o Mermaid corrigido ou o [ER completo](modelo-dados.md). Não houve novo conjunto de diagramas. Detalhes em [entrega-sergio.md](entrega-sergio.md).
+**Conferência para o Sérgio (23/11/2026):** classes, atributos persistidos e tabelas conferidos contra o código atual; as 23 entidades não mudaram desde `2cf1ba3`. As associações representam os campos de referência, sem repeti-los nos compartimentos de atributos. O fonte abaixo recebeu somente correções de multiplicidade física e duas associações omitidas na visão geral. `Acordo.proposta` e `Avaliacao.acordo` são `@ManyToOne`, sem limite físico de um/dois filhos. A aplicação permite um acordo por aceite e somente o cliente proponente avalia (até uma avaliação por acordo novo). Em 02/12/2026 os sete PNGs do backend foram regenerados a partir deste Mermaid (mermaid-cli 11.4.2), com as multiplicidades corrigidas e os métodos de edição/exclusão do CRUD completo na arquitetura em camadas; imagem e fonte agora coincidem. Detalhes em [entrega-sergio.md](entrega-sergio.md).
 
 ## Sumário
 
@@ -622,6 +622,9 @@ classDiagram
         +mensagens(id, pagina, tamanho) PaginaDTO~MensagemConversaDTO~
         +enviar(id, MensagemRequestDTO) ResponseEntity~MensagemConversaDTO~
         +ler(id, Leitura) ResponseEntity~Void~
+        +editarMensagem(id, mensagemId, EditarMensagem) MensagemConversaDTO
+        +excluirMensagem(id, mensagemId) ResponseEntity~Void~
+        +excluir(id) ResponseEntity~Void~
     }
     class PropostaController {
         <<RestController>>
@@ -631,6 +634,8 @@ classDiagram
         +atualizarStatus(id, AtualizarStatusPropostaDTO) ResponseEntity~PropostaResponseDTO~
         +aceitar(id) ResponseEntity~PropostaResponseDTO~
         +recusar(id) ResponseEntity~PropostaResponseDTO~
+        +editar(id, PropostaConversaRequestDTO) ResponseEntity~PropostaResponseDTO~
+        +excluir(id) ResponseEntity~Void~
     }
     class AcordoController {
         <<RestController>>
@@ -647,6 +652,7 @@ classDiagram
         +editar(acordoId, avaliacaoId, EditarAvaliacaoDTO) ResponseEntity~AvaliacaoResponseDTO~
         +responder(acordoId, avaliacaoId, RespostaAvaliacaoDTO) ResponseEntity~AvaliacaoResponseDTO~
         +listarPorAnuncio(anuncioId) ResponseEntity~List~
+        +excluir(acordoId, avaliacaoId) ResponseEntity~Void~
     }
     class PainelController {
         <<RestController>>
@@ -668,6 +674,9 @@ classDiagram
         +enviar(id, conteudo, anuncioId, email) MensagemConversaDTO
         +ler(id, ultimaMensagemId, email) void
         +exigirParticipante(id, email) Conversa
+        +editarMensagem(id, mensagemId, conteudo, email) MensagemConversaDTO
+        +excluirMensagem(id, mensagemId, email) void
+        +excluir(id, email) void
     }
     class PropostaService {
         <<Service>>
@@ -675,6 +684,8 @@ classDiagram
         +aceitar(propostaId, email) Proposta
         +recusar(propostaId, email) Proposta
         +cancelar(propostaId, email) Proposta
+        +editar(propostaId, dto, email) Proposta
+        +excluir(propostaId, email) void
     }
     class AcordoService {
         <<Service>>
@@ -692,6 +703,7 @@ classDiagram
         +criar(acordoId, AvaliacaoRequestDTO, email) Avaliacao
         +editar(acordoId, avaliacaoId, dto, email) AvaliacaoResponseDTO
         +responder(acordoId, avaliacaoId, dto, email) AvaliacaoResponseDTO
+        +excluir(acordoId, avaliacaoId, email) void
     }
     class PainelService {
         <<Service>>

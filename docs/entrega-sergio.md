@@ -41,7 +41,7 @@ Correções mínimas no fonte `diagrama-classes-backend.md`, mantendo seções e
 - `Avaliacao` → `Acordo`: a restrição SQL `(acordo_id,avaliador_id)` não limita fisicamente a dois avaliadores; multiplicidade física `0..*`. A regra atual do service permite somente o cliente proponente, portanto até uma avaliação no fluxo novo. O texto anterior sobre ambos os participantes avaliarem estava incorreto.
 - Acrescentadas na visão geral as associações já presentes no código e nas vistas detalhadas: `Mensagem.anuncioContexto` e `AvaliacaoHistorico.editor`.
 
-**Preservação:** `modelo-dados.md`, `diagrama-classes-frontend.md` e todos os PNGs permanecem byte a byte iguais aos recebidos (hashes conferidos). Os PNGs de backend são snapshots de 19/11 e conservam as multiplicidades antigas: usar o Mermaid corrigido/ER para a fidelidade atual. A atualização desses rótulos nas imagens pelo autor permanece pendente; não reformatar nem substituir o trabalho visual do grupo. A seção de métodos é uma seleção arquitetural, não catálogo exaustivo dos endpoints.
+**Preservação:** `modelo-dados.md`, `diagrama-classes-frontend.md` e todos os PNGs permanecem byte a byte iguais aos recebidos (hashes conferidos). Os PNGs de backend eram snapshots de 19/11 com as multiplicidades antigas; em 02/12/2026 foram regenerados a partir do próprio Mermaid corrigido (mesmo renderizador e tema padrão), sem mudar classes nem layout do fonte. As versões de 19/11 continuam no histórico do Git (commit `586acf8`). A seção de métodos é uma seleção arquitetural, não catálogo exaustivo dos endpoints.
 
 ## Testes executados nesta rodada
 

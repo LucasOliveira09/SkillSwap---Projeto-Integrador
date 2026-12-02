@@ -55,7 +55,7 @@ As pontuações abaixo são **pesos do enunciado, não notas atribuídas ao proj
 
 | Critério | Pontuação | Situação | Evidência no código / arquivos | Testes correspondentes e observações |
 | --- | ---: | --- | --- | --- |
-| Modelagem de dados e relacionamentos | 0,8 | atendido | 23 `@Entity`, migrações V1–V25; [ER](modelo-dados.md), [UML backend](diagrama-classes-backend.md) e PNGs do grupo | Flyway e `ddl-auto=validate` em testes; `AceiteMysqlIsoladoTest` aprovado em MySQL real em 23/11/2026. Fonte UML corrige multiplicidades antigas ainda presentes em PNGs |
+| Modelagem de dados e relacionamentos | 0,8 | atendido | 23 `@Entity`, migrações V1–V25; [ER](modelo-dados.md), [UML backend](diagrama-classes-backend.md) e PNGs do grupo | Flyway e `ddl-auto=validate` em testes; `AceiteMysqlIsoladoTest` aprovado em MySQL real em 23/11/2026. PNGs do backend regenerados do Mermaid corrigido em 02/12/2026 |
 | Implementação das operações CRUD | 1,2 | atendido | [Matriz das 23 entidades](auditoria-crud.md): GETs individuais e edição/exclusão com regras nas entidades de negociação e moderação | `CrudCompletoEntidadesTest` (7 casos), `ConsultaIndividualCrudTest` (6 casos), `PerfilControllerTest`, `SegurancaBasicEPainelTest`; pasta 11 do Postman |
 | Arquitetura em camadas | 1,3 | atendido | Controllers → services → repositories; pacotes por domínio e DTOs | Inspeção estática sem repositories em controllers; contextos MockMvc/JPA; sem refatoração geral |
 | Implementação das regras de negócio | 1,3 | atendido | [RN-01 a RN-11](regras-negocio.md); `PropostaService`, `AcordoService`, `AvaliacaoService`, `ModeracaoService` | 2 testes novos diretos em `RegrasNegocioServiceTest`, positivos/negativos; negociação e concorrência existentes |
