@@ -10,6 +10,7 @@ Projeto Integrador do grupo **Saptura** — Engenharia de Software, 4º termo.
 - Diagrama ER e inventário das 23 entidades: [docs/modelo-dados.md](docs/modelo-dados.md)
 - Entrega do professor Sérgio: [docs/entrega-sergio.md](docs/entrega-sergio.md), com [UML de backend do grupo](docs/diagrama-classes-backend.md) e ressalvas dos snapshots PNG
 - Conformidade CRUD e limitações de histórico: [docs/auditoria-crud.md](docs/auditoria-crud.md)
+- Roteiro da apresentação (links, contas, dados preparados e perguntas): [docs/roteiro-apresentacao.md](docs/roteiro-apresentacao.md)
 
 ## Integrantes
 
