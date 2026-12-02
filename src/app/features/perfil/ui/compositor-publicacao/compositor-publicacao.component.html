@@ -1,0 +1,73 @@
+<dialog #dialogo class="compositor" aria-labelledby="titulo-compositor"
+  (cancel)="tentarFechar($event)" (click)="cliqueNoFundo($event)">
+  <form class="caixa" (ngSubmit)="publicar()">
+    <header class="topo">
+      <div class="autor">
+        @if (fotoUrl()) {
+          <img [src]="fotoUrl()" alt="" />
+        } @else {
+          <span class="avatar" aria-hidden="true">{{ iniciais() }}</span>
+        }
+        <div>
+          <strong>{{ nome() }}</strong>
+          <span id="titulo-compositor">{{ edicao() ? 'Editar publicação' : 'Publicar no seu perfil' }}</span>
+        </div>
+      </div>
+      <button type="button" class="botao-icone" aria-label="Fechar" (click)="tentarFechar()"><app-icone nome="fechar" /></button>
+    </header>
+
+    <div class="corpo">
+      <label class="visualmente-oculto" for="texto-publicacao">Texto da publicação</label>
+      <textarea #campoTexto id="texto-publicacao" name="texto" rows="4" [attr.maxlength]="limiteTexto"
+        [value]="texto()" (input)="digitar($any($event.target).value)"
+        placeholder="Sobre o que você quer falar? Conte um trabalho que fez, um resultado ou uma dica. Use #hashtags."></textarea>
+
+      @if (edicao()) {
+        @if (publicacao()!.fotos.length) {
+          <div class="fotos" [attr.data-quantidade]="publicacao()!.fotos.length > 4 ? 4 : publicacao()!.fotos.length">
+            @for (foto of publicacao()!.fotos.slice(0, 4); track foto) { <div class="foto"><img [src]="foto" alt="" /></div> }
+          </div>
+          <p class="nota">As fotos não podem ser trocadas depois de publicadas; para mudar fotos, exclua e publique de novo.</p>
+        }
+      } @else if (fotos().length) {
+        <div class="fotos editaveis" [attr.data-quantidade]="fotos().length > 4 ? 4 : fotos().length">
+          @for (foto of fotos(); track foto.url; let indice = $index) {
+            <div class="foto">
+              <img [src]="foto.url" [alt]="'Prévia de ' + foto.arquivo.name" />
+              <button type="button" class="remover-foto" [attr.aria-label]="'Remover foto ' + (indice + 1)"
+                (click)="removerFoto(indice)"><app-icone nome="fechar" /></button>
+            </div>
+          }
+        </div>
+      }
+
+      @if (!edicao() && ofertas().length) {
+        <label class="vinculo">
+          <app-icone nome="troca" />
+          <span class="visualmente-oculto">Vincular a um serviço</span>
+          <select name="anuncio" [value]="anuncioId()" (change)="anuncioId.set($any($event.target).value)">
+            <option value="">Vincular a um serviço (opcional)</option>
+            @for (oferta of ofertas(); track oferta.id) { <option [value]="oferta.id">{{ oferta.titulo }}</option> }
+          </select>
+        </label>
+      }
+
+      @if (erro()) { <p class="erro" role="alert">{{ erro() }}</p> }
+    </div>
+
+    <footer class="rodape">
+      @if (!edicao()) {
+        <input #campoFotos class="visualmente-oculto" type="file" multiple accept="image/jpeg,image/png,image/gif"
+          aria-label="Escolher fotos" tabindex="-1" (change)="selecionarFotos($event)" />
+        <button type="button" class="ferramenta" [disabled]="fotos().length >= limiteFotos || enviando()"
+          (click)="campoFotos.click()">
+          <app-icone nome="imagem" /> Foto <small>{{ fotos().length }}/{{ limiteFotos }}</small>
+        </button>
+      }
+      <span class="contador" [class.alerta]="texto().length > limiteTexto - 200">{{ texto().length }}/{{ limiteTexto }}</span>
+      <button mat-flat-button color="primary" class="publicar" type="submit" [disabled]="!podePublicar()">
+        @if (enviando()) { {{ edicao() ? 'Salvando...' : 'Publicando...' }} } @else { {{ edicao() ? 'Salvar' : 'Publicar' }} }
+      </button>
+    </footer>
+  </form>
+</dialog>

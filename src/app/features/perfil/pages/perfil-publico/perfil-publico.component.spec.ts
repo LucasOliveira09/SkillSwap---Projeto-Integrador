@@ -58,6 +58,70 @@ describe('PerfilPublicoComponent', () => {
     expect(harness.routeNativeElement?.querySelector('.total-seguidores')?.textContent).toContain('0');
   });
 
+  it('publica pelo próprio perfil numa janela no estilo rede profissional e recarrega o feed', async () => {
+    TestBed.inject(SessaoService).entrar('profissional@teste.invalid', 'senha').subscribe();
+    http.expectOne('/api/sessoes').flush({ token: 'token-de-teste' });
+    const harness = await RouterTestingHarness.create('/profissionais/12');
+    const perfil = {
+      id: 12, nome: 'Ana Profissional', tituloProfissional: null, bio: null, cidade: 'Florianópolis',
+      fotoUrl: null, capaUrl: null, especialidades: null, criadoEm: '2026-10-01T10:00:00',
+      mediaNotas: null, quantidadeAvaliacoes: 0, disponivelTrabalhos: false, totalSeguidores: 0, trabalhosConcluidos: 0,
+    };
+    const carregar = (publicacoes: unknown[]) => {
+      http.expectOne('/api/perfis/12').flush(perfil);
+      http.expectOne('/api/perfis/12/seguidores/me').flush({ seguindo: false, proprioPerfil: true, totalSeguidores: 0 });
+      http.expectOne((request) => request.url === '/api/perfis/12/anuncios')
+        .flush({ itens: [], pagina: 0, tamanho: 6, totalItens: 0, totalPaginas: 0 });
+      http.expectOne((request) => request.url === '/api/perfis/12/publicacoes')
+        .flush({ itens: publicacoes, pagina: 0, tamanho: 12, totalItens: publicacoes.length, totalPaginas: 1 });
+      http.expectOne('/api/usuarios/12/avaliacoes').flush([]);
+      flushHistorico();
+    };
+    carregar([]);
+    harness.detectChanges();
+
+    const raiz = harness.routeNativeElement!;
+    raiz.querySelector<HTMLButtonElement>('.campo-iniciar')!.click();
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    const dialogo = raiz.querySelector<HTMLDialogElement>('dialog.compositor')!;
+    expect(dialogo.open).toBeTrue();
+    const publicar = () => dialogo.querySelector<HTMLButtonElement>('button.publicar')!;
+    expect(publicar().disabled).toBeTrue();
+
+    const texto = dialogo.querySelector<HTMLTextAreaElement>('textarea')!;
+    texto.value = 'Terminei a reforma elétrica de uma cozinha. #Eletrica';
+    texto.dispatchEvent(new Event('input'));
+    harness.detectChanges();
+    expect(publicar().disabled).toBeFalse();
+    publicar().click();
+
+    const criar = http.expectOne('/api/publicacoes');
+    expect(criar.request.method).toBe('POST');
+    expect(criar.request.body).toEqual({ legenda: 'Terminei a reforma elétrica de uma cozinha. #Eletrica', fotos: [] });
+    const publicada = {
+      id: 40, profissionalId: 12, profissionalNome: 'Ana Profissional', anuncioId: null, anuncioTitulo: null,
+      legenda: 'Terminei a reforma elétrica de uma cozinha. #Eletrica', fotos: [], criadoEm: '2026-12-02T10:00:00',
+      totalCurtidas: 0, curtidaPeloUsuario: false,
+    };
+    criar.flush(publicada);
+    harness.detectChanges();
+    // Recarrega sem trocar a página pelo carregamento.
+    expect(raiz.textContent).not.toContain('Carregando perfil profissional');
+    carregar([publicada]);
+    harness.detectChanges();
+    expect(raiz.querySelector('dialog.compositor')).toBeNull();
+    expect(raiz.textContent).toContain('Publicado no seu perfil.');
+    expect(raiz.textContent).toContain('Terminei a reforma elétrica de uma cozinha.');
+    expect(raiz.querySelector('.post-tags')?.textContent).toContain('#Eletrica');
+    expect(raiz.querySelector('.post-fotos')).toBeNull();
+
+    raiz.querySelector<HTMLButtonElement>('.botao-menu')!.click();
+    harness.detectChanges();
+    expect(raiz.querySelector('.menu-opcoes')?.textContent).toContain('Editar publicação');
+    expect(raiz.querySelector('.menu-opcoes')?.textContent).toContain('Excluir publicação');
+  });
+
   it('não oferece iniciar conversa quando o perfil público é do próprio usuário', async () => {
     TestBed.inject(SessaoService).entrar('profissional@teste.invalid', 'senha').subscribe();
     http.expectOne('/api/sessoes').flush({ token: 'token-de-teste' });

@@ -415,3 +415,19 @@ mat-form-field {
 .visibilidade-perfil h2 { margin: 0; font-size: 16px; }
 .visibilidade-perfil p { max-width: 470px; margin: 4px 0 0; color: var(--ss-muted); font-size: 13px; }
 @media (max-width: 520px) { .visibilidade-perfil { align-items: flex-start; flex-direction: column; } }
+
+.aviso-publicacoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 20px 24px;
+  border: 1px solid var(--ss-line);
+  border-radius: 16px;
+  background: var(--ss-surface);
+
+  h2 { margin: 0 0 4px; font-size: 18px; }
+  p { margin: 0; color: var(--ss-muted); font-size: 14px; max-width: 560px; }
+}

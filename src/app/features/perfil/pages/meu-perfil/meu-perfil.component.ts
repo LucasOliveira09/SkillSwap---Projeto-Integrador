@@ -4,10 +4,8 @@ import { concatMap, finalize, from, of, switchMap, tap, toArray } from 'rxjs';
 import { NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { SessaoService } from '../../../conta/data-access/sessao.service';
-import { AtualizacaoPerfil, PerfilProfissional, PublicacaoPortfolio, UsoArmazenamento } from '../../models/perfil.model';
+import { AtualizacaoPerfil, PerfilProfissional, UsoArmazenamento } from '../../models/perfil.model';
 import { PerfilApiService } from '../../data-access/perfil-api.service';
-import { AnunciosApiService } from '../../../anuncios/data-access/anuncios-api.service';
-import { AnuncioApi } from '../../../anuncios/models/anuncio-api.model';
 
 const formularioVazio: AtualizacaoPerfil = {
   nome: '',
@@ -30,7 +28,6 @@ const formularioVazio: AtualizacaoPerfil = {
 })
 export class MeuPerfilComponent {
   private readonly api = inject(PerfilApiService);
-  private readonly anunciosApi = inject(AnunciosApiService);
   private readonly sessao = inject(SessaoService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -51,28 +48,8 @@ export class MeuPerfilComponent {
   protected enviandoCapa = false;
   protected erro = '';
   protected sucesso = '';
-  protected readonly publicacoes = signal<readonly PublicacaoPortfolio[]>([]);
-  protected readonly ofertasPortfolio = signal<readonly AnuncioApi[]>([]);
-  protected readonly previaFotosPortfolio = signal<readonly { arquivo: File; url: string }[]>([]);
-  protected legendaPortfolio = '';
-  protected anuncioPortfolioId = '';
-  protected carregandoPortfolio = false;
-  protected enviandoPortfolio = false;
-  protected removendoPublicacaoId: number | null = null;
-  protected readonly editandoPublicacaoId = signal<number | null>(null);
-  protected legendaEmEdicao = '';
-  protected readonly salvandoPublicacaoId = signal<number | null>(null);
-  protected readonly paginaPortfolio = signal(0);
-  protected readonly totalPaginasPortfolio = signal(0);
-  protected readonly totalPublicacoesPortfolio = signal(0);
-  protected erroPortfolio = '';
-  protected sucessoPortfolio = '';
-  private arquivosPortfolio: File[] = [];
-  private urlsFotosPortfolio: (string | null)[] = [];
 
   private readonly urlsTemporarias = new Set<string>();
-  private portfolioCarregadoParaId: number | null = null;
-  private ofertasCarregadasParaId: number | null = null;
 
   constructor() {
     this.destroyRef.onDestroy(() => {
@@ -290,72 +267,7 @@ export class MeuPerfilComponent {
       });
   }
 
-  protected selecionarFotosPortfolio(evento: Event): void {
-    const campo = evento.target as HTMLInputElement;
-    const arquivos = Array.from(campo.files ?? []);
-    campo.value = '';
-    this.erroPortfolio = '';
-    this.sucessoPortfolio = '';
-    if (!arquivos.length) return;
-    if (arquivos.length > 6) {
-      this.erroPortfolio = 'Escolha até 6 fotos para cada publicação.';
-      return;
-    }
-    if (arquivos.some((arquivo) => !['image/jpeg', 'image/png', 'image/gif'].includes(arquivo.type))) {
-      this.erroPortfolio = 'Use somente imagens JPG, PNG ou GIF.';
-      return;
-    }
-    if (arquivos.some((arquivo) => arquivo.size > 5 * 1024 * 1024)) {
-      this.erroPortfolio = 'Cada foto deve ter no máximo 5 MB.';
-      return;
-    }
-    this.limparPreviaPortfolio();
-    this.arquivosPortfolio = arquivos;
-    this.urlsFotosPortfolio = arquivos.map(() => null);
-    this.previaFotosPortfolio.set(arquivos.map((arquivo) => {
-      const url = URL.createObjectURL(arquivo);
-      this.urlsTemporarias.add(url);
-      return { arquivo, url };
-    }));
-  }
 
-  protected publicarPortfolio(): void {
-    if (!this.arquivosPortfolio.length || this.enviandoPortfolio || !this.perfil()) return;
-    this.enviandoPortfolio = true;
-    this.erroPortfolio = '';
-    this.sucessoPortfolio = '';
-    from(this.arquivosPortfolio.entries()).pipe(
-      concatMap(([indice, arquivo]) => {
-        const urlPersistida = this.urlsFotosPortfolio[indice];
-        if (urlPersistida) return of({ url: urlPersistida });
-        return this.api.enviarFotoPortfolio(arquivo).pipe(
-          tap((upload) => this.urlsFotosPortfolio[indice] = upload.url),
-        );
-      }),
-      toArray(),
-      switchMap((uploads) => this.api.criarPublicacao(
-        this.legendaPortfolio.trim(), uploads.map((upload) => upload.url),
-        this.anuncioPortfolioId ? Number(this.anuncioPortfolioId) : undefined,
-      )),
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => (this.enviandoPortfolio = false)),
-    ).subscribe({
-      next: () => {
-        this.arquivosPortfolio = [];
-        this.urlsFotosPortfolio = [];
-        this.legendaPortfolio = '';
-        this.anuncioPortfolioId = '';
-        this.limparPreviaPortfolio();
-        this.sucessoPortfolio = 'Publicação adicionada ao seu portfólio.';
-        this.carregarPortfolio(this.perfil()!.id, 0, true);
-      },
-      error: () => {
-        this.erroPortfolio = 'Não foi possível publicar as fotos. Confira sua conexão e tente novamente.';
-        this.carregarUsoArmazenamento();
-      },
-      complete: () => this.carregarUsoArmazenamento(),
-    });
-  }
 
   protected formatarTamanho(bytes: number): string {
     if (bytes < 1024 * 1024) return `${Math.ceil(bytes / 1024)} KB`;
@@ -372,64 +284,10 @@ export class MeuPerfilComponent {
     });
   }
 
-  protected removerPublicacao(publicacao: PublicacaoPortfolio): void {
-    if (this.removendoPublicacaoId !== null) return;
-    this.removendoPublicacaoId = publicacao.id;
-    this.erroPortfolio = '';
-    this.sucessoPortfolio = '';
-    this.api.excluirPublicacao(publicacao.id).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => (this.removendoPublicacaoId = null)),
-    ).subscribe({
-      next: () => {
-        this.publicacoes.update((itens) => itens.filter((item) => item.id !== publicacao.id));
-        const total = Math.max(0, this.totalPublicacoesPortfolio() - 1);
-        this.totalPublicacoesPortfolio.set(total);
-        this.totalPaginasPortfolio.set(Math.ceil(total / 12));
-        if (!this.publicacoes().length && this.paginaPortfolio() > 0) {
-          this.carregarPortfolio(this.perfil()!.id, this.paginaPortfolio() - 1, true);
-        }
-        this.sucessoPortfolio = 'Publicação removida.';
-      },
-      error: () => (this.erroPortfolio = 'Não foi possível remover esta publicação.'),
-    });
-  }
 
-  protected iniciarEdicaoPublicacao(publicacao: PublicacaoPortfolio): void {
-    this.editandoPublicacaoId.set(publicacao.id);
-    this.legendaEmEdicao = publicacao.legenda;
-    this.erroPortfolio = '';
-    this.sucessoPortfolio = '';
-  }
 
-  protected cancelarEdicaoPublicacao(): void {
-    this.editandoPublicacaoId.set(null);
-    this.legendaEmEdicao = '';
-  }
 
-  protected salvarEdicaoPublicacao(publicacao: PublicacaoPortfolio): void {
-    if (this.salvandoPublicacaoId() !== null || this.legendaEmEdicao.length > 500) return;
-    this.salvandoPublicacaoId.set(publicacao.id);
-    this.erroPortfolio = '';
-    this.sucessoPortfolio = '';
-    this.api.atualizarLegendaPublicacao(publicacao.id, this.legendaEmEdicao.trim()).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => this.salvandoPublicacaoId.set(null)),
-    ).subscribe({
-      next: (atualizada) => {
-        this.publicacoes.update((itens) => itens.map((item) => item.id === atualizada.id ? atualizada : item));
-        this.cancelarEdicaoPublicacao();
-        this.sucessoPortfolio = 'Legenda da publicação atualizada.';
-      },
-      error: () => this.erroPortfolio = 'Não foi possível atualizar a legenda. Tente novamente.',
-    });
-  }
 
-  protected mudarPaginaPortfolio(pagina: number): void {
-    const perfil = this.perfil();
-    if (!perfil || this.carregandoPortfolio || pagina < 0 || pagina >= this.totalPaginasPortfolio()) return;
-    this.carregarPortfolio(perfil.id, pagina, true);
-  }
 
   private preencher(perfil: PerfilProfissional): void {
     this.perfil.set(perfil);
@@ -445,43 +303,9 @@ export class MeuPerfilComponent {
       perfilPublico: perfil.perfilPublico !== false,
       disponivelTrabalhos: perfil.disponivelTrabalhos === true,
     };
-    this.carregarPortfolio(perfil.id);
-    this.carregarOfertasPortfolio(perfil.id);
   }
 
-  private carregarOfertasPortfolio(id: number): void {
-    if (this.ofertasCarregadasParaId === id) return;
-    this.ofertasCarregadasParaId = id;
-    this.anunciosApi.listarDoUsuario(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (pagina) => this.ofertasPortfolio.set(pagina.itens.filter((anuncio) => !anuncio.exemplo)),
-      error: () => {
-        this.ofertasCarregadasParaId = null;
-        this.ofertasPortfolio.set([]);
-      },
-    });
-  }
 
-  private carregarPortfolio(id: number, pagina = 0, forcar = false): void {
-    if (!forcar && this.portfolioCarregadoParaId === id) return;
-    if (pagina === 0) this.portfolioCarregadoParaId = id;
-    this.erroPortfolio = '';
-    this.carregandoPortfolio = true;
-    this.api.minhasPublicacoes(pagina).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => (this.carregandoPortfolio = false)),
-    ).subscribe({
-      next: (resultado) => {
-        this.publicacoes.set(resultado.itens);
-        this.paginaPortfolio.set(resultado.pagina);
-        this.totalPaginasPortfolio.set(resultado.totalPaginas);
-        this.totalPublicacoesPortfolio.set(resultado.totalItens);
-      },
-      error: () => {
-        if (pagina === 0) this.portfolioCarregadoParaId = null;
-        this.erroPortfolio = 'Não foi possível carregar seu portfólio.';
-      },
-    });
-  }
 
   private limparPrevia(): void {
     const atual = this.previaFoto();
@@ -501,11 +325,4 @@ export class MeuPerfilComponent {
     this.previaCapa.set(null);
   }
 
-  private limparPreviaPortfolio(): void {
-    for (const { url } of this.previaFotosPortfolio()) {
-      URL.revokeObjectURL(url);
-      this.urlsTemporarias.delete(url);
-    }
-    this.previaFotosPortfolio.set([]);
-  }
 }

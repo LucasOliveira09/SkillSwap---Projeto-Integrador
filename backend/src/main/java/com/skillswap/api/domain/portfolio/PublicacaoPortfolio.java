@@ -21,7 +21,7 @@ public class PublicacaoPortfolio {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(length = 500)
+    @Column(length = 3000)
     private String legenda;
 
     @ElementCollection

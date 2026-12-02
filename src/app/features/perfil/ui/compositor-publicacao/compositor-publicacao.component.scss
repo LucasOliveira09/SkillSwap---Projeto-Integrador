@@ -1,0 +1,201 @@
+.compositor {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ss-surface, #fff);
+  color: var(--ss-text);
+  box-shadow: 0 24px 64px #0b1f3a40;
+
+  &::backdrop { background: #0b1f3a8c; }
+}
+
+.caixa {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 48px);
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 8px 20px;
+}
+
+.autor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  img, .avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+  .avatar {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #2b6cb0, #2f9e8f);
+    color: #fff;
+    font-weight: 700;
+  }
+  div { display: grid; line-height: 1.3; }
+  strong { font-size: 16px; }
+  span { color: var(--ss-muted); font-size: 13px; }
+}
+
+.botao-icone {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ss-muted);
+  cursor: pointer;
+
+  &:hover, &:focus-visible { background: var(--ss-soft); color: var(--ss-text); }
+  app-icone { width: 20px; height: 20px; }
+}
+
+.corpo {
+  display: grid;
+  gap: 12px;
+  padding: 4px 20px 12px;
+  overflow-y: auto;
+}
+
+textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 4px 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--ss-text);
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.5;
+
+  &::placeholder { color: #8796a8; }
+}
+
+.fotos {
+  display: grid;
+  gap: 4px;
+  overflow: hidden;
+  border-radius: 12px;
+
+  &[data-quantidade='2'], &[data-quantidade='4'] { grid-template-columns: 1fr 1fr; }
+  &[data-quantidade='3'] { grid-template-columns: 1fr 1fr 1fr; }
+  &.editaveis { grid-template-columns: repeat(3, 1fr); }
+  &.editaveis[data-quantidade='1'] { grid-template-columns: 1fr; }
+  &.editaveis[data-quantidade='2'] { grid-template-columns: 1fr 1fr; }
+}
+
+.foto {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--ss-soft);
+
+  img { width: 100%; height: 100%; object-fit: cover; display: block; }
+}
+
+.fotos[data-quantidade='1'] .foto { aspect-ratio: 16 / 10; }
+
+.remover-foto {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: #0b1f3acc;
+  color: #fff;
+  cursor: pointer;
+
+  app-icone { width: 16px; height: 16px; }
+}
+
+.nota { margin: 0; color: var(--ss-muted); font-size: 12px; }
+
+.vinculo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  padding: 4px 12px;
+  border: 1px solid var(--ss-line);
+  border-radius: 999px;
+  color: var(--ss-blue);
+
+  app-icone { width: 16px; height: 16px; }
+  select {
+    max-width: 320px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--ss-blue);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+.erro { margin: 0; color: #b42318; font-size: 14px; }
+
+.rodape {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px 16px 20px;
+  border-top: 1px solid var(--ss-line);
+}
+
+.ferramenta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ss-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  app-icone { width: 22px; height: 22px; color: #378fe9; }
+  small { color: var(--ss-muted); font-weight: 400; }
+  &:hover:not(:disabled) { background: var(--ss-soft); }
+  &:disabled { opacity: .5; cursor: default; }
+}
+
+.contador {
+  margin-left: auto;
+  color: var(--ss-muted);
+  font-size: 12px;
+
+  &.alerta { color: #b45309; }
+}
+
+.publicar { border-radius: 999px !important; min-width: 104px; }
+
+.visualmente-oculto {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .compositor { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+  .caixa { height: 100dvh; max-height: 100dvh; }
+  .corpo { flex: 1; }
+}

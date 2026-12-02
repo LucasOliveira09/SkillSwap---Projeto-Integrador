@@ -73,9 +73,14 @@ public class PublicacaoPortfolioService {
     @Transactional
     public PublicacaoPortfolioDTO criar(CriarPublicacaoPortfolioDTO dto, String email) {
         Usuario autor = usuarioService.findByEmail(email);
-        List<String> fotos = dto.fotos().stream().map(String::strip).distinct().toList();
-        if (fotos.size() != dto.fotos().size() || fotos.stream().anyMatch(foto -> !FOTO_LOCAL.matcher(foto).matches())) {
-            throw new IllegalArgumentException("Use de 1 a 6 fotos enviadas para o SkillSwap, sem duplicatas");
+        List<String> recebidas = dto.fotos() == null ? List.of() : dto.fotos();
+        List<String> fotos = recebidas.stream().map(String::strip).distinct().toList();
+        if (fotos.size() != recebidas.size() || fotos.stream().anyMatch(foto -> !FOTO_LOCAL.matcher(foto).matches())) {
+            throw new IllegalArgumentException("Use até 6 fotos enviadas para o SkillSwap, sem duplicatas");
+        }
+        // Publicação só de texto é permitida (estilo rede profissional), mas não vazia.
+        if (fotos.isEmpty() && (dto.legenda() == null || dto.legenda().isBlank())) {
+            throw new IllegalArgumentException("Escreva um texto ou adicione pelo menos uma foto");
         }
         fotos.forEach(uploadService::validarFotoPublica);
         var publicacao = PublicacaoPortfolio.builder()
@@ -112,6 +117,9 @@ public class PublicacaoPortfolioService {
         var publicacao = publicacaoRepository.findById(id)
                 .orElseThrow(() -> new NaoEncontradoException("Publicação não encontrada"));
         validarAutor(publicacao, email);
+        if (publicacao.getFotos().isEmpty() && dto.legenda().isBlank()) {
+            throw new IllegalArgumentException("Uma publicação sem fotos precisa de texto");
+        }
         publicacao.setLegenda(dto.legenda().strip());
         return paraDTO(publicacaoRepository.saveAndFlush(publicacao));
     }

@@ -130,6 +130,10 @@ Profissionais pagam para que um anúncio apareça **antes dos demais** na busca 
 
 Anúncio com destaque pago confirmado não pode ser excluído (409), só pausado: o pagamento faz parte do histórico. Testes: `PatrocinioAnuncioTest`.
 
+### Publicações no perfil
+
+O profissional publica pelo próprio perfil público, numa janela no estilo de rede profissional ("Começar uma publicação"): texto de até 3000 caracteres, até 6 fotos e serviço vinculado opcional. Publicação só de texto é aceita; vazia responde 400 ("Escreva um texto ou adicione pelo menos uma foto"). Editar e excluir ficam no menu "…" de cada post; a página *Editar perfil* cuida só dos dados do perfil. Migração V27 amplia a legenda para 3000 caracteres. Teste: `PublicacaoTextoTest`.
+
 ### Notificações
 
 | Método | Caminho | Acesso | Descrição |

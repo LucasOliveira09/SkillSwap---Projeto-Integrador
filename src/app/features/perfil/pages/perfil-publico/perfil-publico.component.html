@@ -137,6 +137,24 @@
             }
           </div>
 
+          @if (proprioPerfil()) {
+            <div class="iniciar-publicacao">
+              <div class="iniciar-linha">
+                @if (p.fotoUrl) {
+                  <img class="post-avatar" [src]="p.fotoUrl" alt="" />
+                } @else {
+                  <span class="post-avatar vazio-avatar" aria-hidden="true">{{ iniciais(p.nome) }}</span>
+                }
+                <button type="button" class="campo-iniciar" (click)="abrirCompositor()">Começar uma publicação</button>
+              </div>
+              <div class="atalhos-publicacao">
+                <button type="button" (click)="abrirCompositor(true)"><app-icone nome="imagem" class="icone-foto" /> Foto</button>
+                <button type="button" (click)="abrirCompositor()"><app-icone nome="email" class="icone-texto" /> Escrever</button>
+              </div>
+            </div>
+          }
+          @if (avisoPublicacao()) { <p class="aviso-publicacao" role="status">{{ avisoPublicacao() }}</p> }
+
           @if (estado().erroPublicacoes) {
             <p class="vazio erro" role="alert">
               Não foi possível carregar o portfólio agora.
@@ -145,9 +163,11 @@
           } @else if (publicacoes().length === 0) {
             <div class="vazio feed-vazio">
               <app-icone nome="imagem" />
-              <p>Este profissional ainda não publicou fotos de trabalhos.</p>
-              @if (seguidores()?.proprioPerfil) {
-                <a mat-flat-button color="primary" routerLink="/meu-perfil" fragment="portfolio">Publicar meu primeiro trabalho</a>
+              @if (proprioPerfil()) {
+                <p>Mostre seu trabalho: publique fotos, resultados e dicas para quem visita seu perfil.</p>
+                <button mat-flat-button color="primary" type="button" (click)="abrirCompositor()">Publicar meu primeiro trabalho</button>
+              } @else {
+                <p>Este profissional ainda não publicou fotos de trabalhos.</p>
               }
             </div>
           } @else {
@@ -169,14 +189,30 @@
                         <time [attr.datetime]="publicacao.criadoEm">{{ publicacao.criadoEm | date: 'd MMM yyyy' : '' : 'pt-BR' }}</time>
                       </span>
                     </div>
-                  </header>
-                  <div class="post-fotos" [attr.data-quantidade]="publicacao.fotos.length > 4 ? 4 : publicacao.fotos.length">
-                    @for (foto of publicacao.fotos.slice(0, 4); track foto; let indice = $index) {
-                      <img [src]="foto" [alt]="'Foto ' + (indice + 1) + ' do trabalho de ' + p.nome" loading="lazy" />
+                    @if (proprioPerfil()) {
+                      <div class="post-menu">
+                        <button type="button" class="botao-menu" [attr.aria-expanded]="menuPublicacaoId() === publicacao.id"
+                          aria-label="Opções da publicação" (click)="alternarMenuPublicacao(publicacao.id)">•••</button>
+                        @if (menuPublicacaoId() === publicacao.id) {
+                          <div class="menu-opcoes" role="menu">
+                            <button type="button" role="menuitem" (click)="editarPublicacao(publicacao)">Editar publicação</button>
+                            <button type="button" role="menuitem" class="perigo" [disabled]="excluindoPublicacaoId() !== null"
+                              (click)="excluirPublicacao(publicacao)">Excluir publicação</button>
+                          </div>
+                        }
+                      </div>
                     }
-                  </div>
+                  </header>
+                  @if (legenda.texto) { <p class="post-legenda post-legenda-topo">{{ legenda.texto }}</p> }
+                  @if (publicacao.fotos.length) {
+                    <div class="post-fotos" [attr.data-quantidade]="publicacao.fotos.length > 4 ? 4 : publicacao.fotos.length">
+                      @for (foto of publicacao.fotos.slice(0, 4); track foto; let indice = $index) {
+                        <img [src]="foto" [alt]="'Foto ' + (indice + 1) + ' do trabalho de ' + p.nome" loading="lazy" />
+                      }
+                    </div>
+                  }
                   <div class="post-corpo">
-                    <p class="post-legenda">{{ legenda.texto || 'Trabalho realizado' }}</p>
+                    @if (!legenda.texto && publicacao.fotos.length) { <p class="post-legenda">Trabalho realizado</p> }
                     @if (legenda.tags.length) {
                       <ul class="post-tags" aria-label="Assuntos">
                         @for (tag of legenda.tags; track tag) { <li>{{ tag }}</li> }
@@ -190,7 +226,7 @@
                       </a>
                     }
                     <app-publicacao-interacoes [publicacao]="publicacao" />
-                    <app-denunciar [tipoConteudo]="'PUBLICACAO'" [recursoId]="publicacao.id" />
+                    @if (!proprioPerfil()) { <app-denunciar [tipoConteudo]="'PUBLICACAO'" [recursoId]="publicacao.id" /> }
                   </div>
                 </article>
               } @else {
@@ -397,5 +433,11 @@
         }
       </aside>
     </div>
+
+    @if (compositor(); as janela) {
+      <app-compositor-publicacao [nome]="p.nome" [fotoUrl]="p.fotoUrl" [ofertas]="ofertas()"
+        [publicacao]="janela.publicacao" [abrirFotos]="janela.fotos"
+        (concluido)="aoConcluirPublicacao(!!janela.publicacao)" (fechado)="compositor.set(null)" />
+    }
   }
 </section>

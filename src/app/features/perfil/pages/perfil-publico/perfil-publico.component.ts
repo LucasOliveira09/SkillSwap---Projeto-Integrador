@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, combineLatest, forkJoin, map, of, startWith, Subject, switchMap } from 'rxjs';
+import { catchError, combineLatest, forkJoin, map, Observable, of, startWith, Subject, switchMap } from 'rxjs';
 import { AnunciosApiService } from '../../../anuncios/data-access/anuncios-api.service';
 import { AnuncioApi } from '../../../anuncios/models/anuncio-api.model';
 import { PerfilApiService } from '../../data-access/perfil-api.service';
@@ -72,7 +72,8 @@ export class PerfilPublicoComponent {
   private readonly anunciosApi = inject(AnunciosApiService);
   private readonly conversasApi = inject(ConversasApiService);
   protected readonly sessao = inject(SessaoService);
-  private readonly atualizacao = new Subject<void>();
+  /** 'suave' recarrega sem trocar a página pelo estado de carregamento (após publicar, editar ou excluir). */
+  private readonly atualizacao = new Subject<'suave' | void>();
   private readonly estadoSeguindoAtual = signal<EstadoSeguindo | null>(null);
   protected readonly alterandoSeguimento = signal(false);
   protected readonly abrindoConversa = signal(false);
@@ -86,7 +87,7 @@ export class PerfilPublicoComponent {
       this.route.queryParamMap,
       this.atualizacao.pipe(startWith(undefined)),
     ]).pipe(
-      switchMap(([params, query]) => {
+      switchMap(([params, query, gatilho]) => {
         const id = params.get('id');
         if (!id || !/^\d+$/.test(id)) {
           return of({ ...estadoInicial, carregando: false, erro: true });
@@ -141,7 +142,7 @@ export class PerfilPublicoComponent {
             ),
           ),
           catchError(() => of({ ...estadoInicial, carregando: false, erro: true })),
-          startWith(estadoInicial),
+          (fonte: Observable<EstadoPerfil>) => gatilho === 'suave' ? fonte : fonte.pipe(startWith(estadoInicial)),
         );
       }),
     ),
@@ -192,6 +193,53 @@ export class PerfilPublicoComponent {
   protected iniciais(nome: string | null | undefined): string {
     const partes = (nome ?? '').trim().split(/\s+/).filter(Boolean);
     return ((partes[0]?.[0] ?? '') + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase() || '?';
+  }
+
+  protected readonly proprioPerfil = computed(() => !!this.seguidores()?.proprioPerfil);
+  protected readonly compositor = signal<{ publicacao: PublicacaoPortfolio | null; fotos: boolean } | null>(null);
+  protected readonly menuPublicacaoId = signal<number | null>(null);
+  protected readonly avisoPublicacao = signal('');
+  protected readonly excluindoPublicacaoId = signal<number | null>(null);
+
+  protected abrirCompositor(fotos = false): void {
+    this.menuPublicacaoId.set(null);
+    this.compositor.set({ publicacao: null, fotos });
+  }
+
+  protected editarPublicacao(publicacao: PublicacaoPortfolio): void {
+    this.menuPublicacaoId.set(null);
+    this.compositor.set({ publicacao, fotos: false });
+  }
+
+  protected alternarMenuPublicacao(id: number): void {
+    this.menuPublicacaoId.set(this.menuPublicacaoId() === id ? null : id);
+  }
+
+  protected aoConcluirPublicacao(edicao: boolean): void {
+    this.compositor.set(null);
+    this.avisoPublicacao.set(edicao ? 'Publicação atualizada.' : 'Publicado no seu perfil.');
+    if (!edicao && this.estado().paginaPublicacoes > 0) {
+      void this.router.navigate([], { relativeTo: this.route, queryParams: { portfolioPagina: null }, queryParamsHandling: 'merge' });
+    }
+    this.atualizacao.next('suave');
+  }
+
+  protected excluirPublicacao(publicacao: PublicacaoPortfolio): void {
+    this.menuPublicacaoId.set(null);
+    if (this.excluindoPublicacaoId() !== null) return;
+    if (!window.confirm('Excluir esta publicação? Curtidas e comentários também serão removidos.')) return;
+    this.excluindoPublicacaoId.set(publicacao.id);
+    this.perfilApi.excluirPublicacao(publicacao.id).subscribe({
+      next: () => {
+        this.excluindoPublicacaoId.set(null);
+        this.avisoPublicacao.set('Publicação excluída.');
+        this.atualizacao.next('suave');
+      },
+      error: () => {
+        this.excluindoPublicacaoId.set(null);
+        this.avisoPublicacao.set('Não foi possível excluir a publicação. Tente novamente.');
+      },
+    });
   }
 
   protected alternarSeguimento(): void {

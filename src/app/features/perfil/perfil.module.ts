@@ -6,6 +6,7 @@ import { MeuPerfilComponent } from './pages/meu-perfil/meu-perfil.component';
 import { PerfilPublicoComponent } from './pages/perfil-publico/perfil-publico.component';
 import { HistoricoProfissionalEditorComponent } from './ui/historico-profissional-editor/historico-profissional-editor.component';
 import { PublicacaoInteracoesComponent } from './ui/publicacao-interacoes/publicacao-interacoes.component';
+import { CompositorPublicacaoComponent } from './ui/compositor-publicacao/compositor-publicacao.component';
 
 /** Rotas completas: o módulo é montado na raiz por um matcher de prefixo (ver app.routes.ts). */
 const routes: Routes = [
@@ -22,6 +23,7 @@ const routes: Routes = [
     PerfilPublicoComponent,
     HistoricoProfissionalEditorComponent,
     PublicacaoInteracoesComponent,
+    CompositorPublicacaoComponent,
   ],
   imports: [SharedModule, RouterModule.forChild(routes)],
 })
